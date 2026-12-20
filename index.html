@@ -58,7 +58,7 @@ h1{font:clamp(24px,4.6vw,42px)/1 'Press Start 2P',monospace;color:#b3281d;margin
 <div id="mlist"></div>
 <div id="panel"></div>
 </div>
-<div class="keys">WASD moverse · Shift correr · F linterna · Q o clic derecho fogonazo · E usar · Esc pausa · mejor con auriculares</div>
+<div class="keys">WASD moverse · Shift correr · F linterna · Q o clic derecho fogonazo · E usar · M mapa · Esc pausa · mejor con auriculares</div>
 </div>
 
 <style>
@@ -85,6 +85,9 @@ h1{font:clamp(24px,4.6vw,42px)/1 'Press Start 2P',monospace;color:#b3281d;margin
 #big .st{display:grid;grid-template-columns:auto auto;gap:4px 30px;margin:26px auto 0;font-size:clamp(20px,2.6vw,26px);color:#bfb6a4;text-align:left;justify-content:center}
 #big .st i{font-style:normal;color:#e8dcc0;text-align:right}
 body.bright #hud,body.bright #obj,body.bright #msg,body.bright #srt,body.bright #prompt{color:#fff;opacity:1;text-shadow:0 0 3px #000,0 0 6px #000,1px 1px 0 #000}
+#mapa{position:fixed;inset:0;z-index:6;display:none;place-items:center;background:rgba(0,0,0,.78)}#mapa.on{display:grid}
+#mapwrap{position:relative;height:94vh;aspect-ratio:1760/2040;max-width:96vw}#mapwrap img{width:100%;height:100%;display:block;image-rendering:pixelated}
+#mapme{position:absolute;width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:26px solid #5aff78;filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 4px #000);transform-origin:50% 60%}
 #big small.cont{display:block;margin-top:28px;font-size:20px;color:#7d7566;opacity:0;transition:opacity .6s}
 #big.ready small.cont{opacity:1}
 #srt{position:fixed;z-index:3;right:18px;bottom:14px;font:clamp(14px,2vw,20px) 'Press Start 2P',monospace;color:var(--yel);text-shadow:0 0 6px #000;pointer-events:none;display:none}
@@ -113,6 +116,7 @@ body.bright #hud,body.bright #obj,body.bright #msg,body.bright #srt,body.bright 
 <div id="toast"><small>LOGRO DESBLOQUEADO</small><span id="toastName"></span></div>
 <div id="big"></div>
 <div id="srt">0:00.00</div>
+<div id="mapa"><div id="mapwrap"><img src="mapa.jpg" alt="Mapa"><div id="mapme"></div></div></div>
 <div id="note"><div><span id="noteTxt"></span><small>E o clic para seguir</small></div></div>
 <div id="admin">
 <h3>MENÚ DE ADMINISTRADOR (TEMPORAL)</h3>
@@ -811,6 +815,7 @@ const S={x:0,z:3,yaw:0,pitch:0,battery:100,charges:2,stamina:100,torchOn:true,gr
 const keys={};let msgT=0;
 function say(t,sec=3){const m=$('msg');m.textContent=t;m.style.opacity=1;msgT=sec;}
 function newGame(){
+ try{$('mapa').classList.remove('on');}catch(e){}
  try{$('tri2').style.background='';$('tri2').style.opacity='';}catch(e){}
  S.dlc=null;S.rcine=null;CUR=scene;try{dlcHud(null);}catch(e){}
  if(camera.fov!==70){camera.fov=70;camera.updateProjectionMatrix();}
@@ -902,7 +907,7 @@ function panel(which){const l=$('mlist'),p=$('panel');l.innerHTML='';msel=0;CALI
  else{p.innerHTML='<h2>EXTRAS · FONDO</h2><div class="chips">'+Object.entries(FONDOS).map(([k,f])=>{const lock=k==='setas'&&!FOUND.includes(5);return `<button class="chip${FONDO===k?' on':''}" data-k="${k}"${lock?' disabled':''}>${lock?'???':f.label}</button>`;}).join('')+'</div>';
   p.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{FONDO=b.dataset.k;LS.set('raices.fondo',FONDO);panel('ext');});}
  const b=document.createElement('button');b.className='opt sel';b.textContent='Volver';b.onclick=()=>{CALIB=false;renderMenu();};p.appendChild(b);}
-function openMenu(state){MSTATE=state;msel=0;S.mode='menu';$('menu').classList.remove('off');renderMenu();hudVis(false);}
+function openMenu(state){try{$('mapa').classList.remove('on');}catch(e){}MSTATE=state;msel=0;S.mode='menu';$('menu').classList.remove('off');renderMenu();hudVis(false);}
 function hudVis(v){for(const id of['hud','comp','prompt','msg'])$(id).style.display=v?'':'none';$('srt').style.display=v&&S.speed?'block':'none';}
 const canvas=renderer.domElement;
 function lock(){try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
@@ -963,6 +968,7 @@ addEventListener('keydown',e=>{keys[e.code]=true;
  if(S.mode!=='play')return;
  if(e.code==='KeyF'){S.torchOn=!S.torchOn;SND.click();}
  if(e.code==='KeyQ'){if(S.dlc==='ruin')ruinFlash();else if(S.dlc==='arena')arenaFlash();else if(!S.dlc)doFlash();}
+ if(e.code==='KeyM'&&!S.dlc&&S.mode==='play'){$('mapa').classList.toggle('on');SND.click();}
  if(e.code==='KeyE'){if(S.dlc==='ruin')ruinUse();else if(S.dlc==='arena')arenaUse();else if(!S.dlc)useKey();}
  if(e.code==='Space'&&(S.speed||S.dlc==='arena')){e.preventDefault();if(!e.repeat)jumpKey();}});
 addEventListener('keyup',e=>{keys[e.code]=false});
@@ -1120,7 +1126,8 @@ function update(dt){
  ANT.forEach(a=>a.visible=Math.sin(T*3)>0);
  CAB.trunk.rotation.y+=((S.trunkOpen?-1.7:0)-CAB.trunk.rotation.y)*Math.min(1,dt*5);
  INTER=S.caught||starting?null:interactions();
- $('prompt').style.top=S.grabbers>0?'82%':'58%';$('prompt').textContent=S.jump2>=0?'':S.grabbers>0?'¡Pulsa [E] repetidamente! '+'■'.repeat(S.struggle||0)+'□'.repeat(STRUGGLE-(S.struggle||0)):INTER?'[E] '+INTER.text:'';
+ $('prompt').style.top=S.grabbers>0?'82%':'58%';if($('mapa').classList.contains('on')){if(S.mode!=='play'||S.jump2>=0||S.caught)$('mapa').classList.remove('on');else{const me=$('mapme'),px=(80+(S.x+170)/340*1600)/1760*100,pz=(190+(S.z+170)/340*1600)/2040*100;me.style.left=`calc(${px}% - 11px)`;me.style.top=`calc(${pz}% - 15px)`;me.style.transform=`rotate(${-S.yaw}rad)`;}}
+ $('prompt').textContent=S.jump2>=0?'':S.grabbers>0?'¡Pulsa [E] repetidamente! '+'■'.repeat(S.struggle||0)+'□'.repeat(STRUGGLE-(S.struggle||0)):INTER?'[E] '+INTER.text:'';
  compass();listener();
  $('bat').style.width=S.battery+'%';$('stam').style.width=S.stamina+'%';$('stamRow').style.opacity=S.stamina<99?1:0;
  $('chg').textContent='■'.repeat(S.charges)+'□'.repeat(Math.max(0,5-S.charges));
@@ -1137,7 +1144,7 @@ function respawn(){releaseAll(false);S.vel={x:0,z:0};S.y=0;S.vy=0;S.air=false;S.
 const CINE={n:0,t:0,dur:0,admin:false,f:{}};
 const camLocal=new THREE.Vector3();
 function camRig(lx,ly,lz){camLocal.set(lx,ly,lz);VANG.localToWorld(camLocal);camera.position.copy(camLocal);}
-function startEnding(n,admin=false){stopStorm();PALE.mesh.visible=false;PALE.jump=-1;
+function startEnding(n,admin=false){try{$('mapa').classList.remove('on');}catch(e){}stopStorm();PALE.mesh.visible=false;PALE.jump=-1;
  CINE.n=n;CINE.t=0;CINE.admin=admin;CINE.f={};S.mode='cine';$('menu').classList.add('off');$('admin').style.display='none';hudVis(false);$('start').style.display='none';$('note').style.display='none';
  if(document.pointerLockElement===canvas){ignoreUnlock=true;try{document.exitPointerLock();}catch(e){}}
  torch.intensity=0;post.uniforms.grab.value=0;S.grab=0;S.caught=0;$('big').style.opacity=0;
