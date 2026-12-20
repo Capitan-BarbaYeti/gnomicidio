@@ -1593,7 +1593,7 @@ function rwalk(tx,ty){if(tx<0||ty<0||tx>=RU.W||ty>=RU.H)return false;const c=RU.
  /* muebles y escombros */
  const box=(x,z,w,h,d,col,coll=true,ry=0,y=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),LM(col));m.position.set(x,y+h/2,z);m.rotation.y=ry;sc.add(m);if(coll){const hw=(Math.abs(Math.cos(ry))*w+Math.abs(Math.sin(ry))*d)/2,hd=(Math.abs(Math.sin(ry))*w+Math.abs(Math.cos(ry))*d)/2;RU.box.push({x0:x-hw,x1:x+hw,z0:z-hd,z1:z+hd});}return m;};
  const RC=k=>{const r=RU.rooms[k];return {x0:rwx(r[0])-T/2,x1:rwx(r[2])+T/2,z0:rwz(r[1])-T/2,z1:rwz(r[3])+T/2};};
- {const r=RC('bib');for(let k=0;k<3;k++){box(r.x0+.35,r.z0+2+k*5,.6,2.4,3.6,0x3a2a1c);box(r.x1-.35,r.z0+2+k*5,.6,2.4,3.6,0x3a2a1c);}box((r.x0+r.x1)/2,r.z0+9,3.6,2.4,.6,0x3a2a1c,true,.35);box(r.x0+6,r.z0+12,2.2,.8,1.1,0x4a3424);
+ {const r=RC('bib');for(let k=0;k<3;k++){box(r.x0+.35,r.z0+2+k*5,.6,2.4,3.6,0x3a2a1c);if(k===2)box(r.x1-.35,r.z0+2+k*5,.6,2.4,3.6,0x3a2a1c);}box((r.x0+r.x1)/2,r.z0+9,3.6,2.4,.6,0x3a2a1c,true,.35);box(r.x0+6,r.z0+12,2.2,.8,1.1,0x4a3424);
   for(let k=0;k<30;k++)box(R(r.x0+1,r.x1-1),R(r.z0+1,r.z1-1),R(.2,.35),.06,R(.25,.32),[0x6a2a20,0x2a3a5a,0x4a4a2a][k%3],false,R(0,3));}
  {const r=RC('coc');box(r.x0+.5,(r.z0+r.z1)/2,1,1,10,0x5a5a56);box(r.x1-.5,r.z0+3,1,1,5,0x5a5a56);box(r.x1-.6,r.z1-1.2,1.1,2.1,1.1,0x8a8a80);box((r.x0+r.x1)/2,(r.z0+r.z1)/2+1,3,.9,1.6,0x4a3424);box((r.x0+r.x1)/2+2.2,(r.z0+r.z1)/2-1,.5,.5,.5,0x3a2a1c,false);}
  {const r=RC('dor');for(let k=0;k<4;k++){const bx=r.x0+2+k*3.4;box(bx,r.z0+1.4,1.3,.55,2.3,0x5a4a3a);box(bx,r.z0+1.4,1.1,.12,2.1,0x8a8478,false,0,.55);}}
@@ -1748,7 +1748,7 @@ function ruinUpdate(dt){S.time+=dt;const T=S.time;if(msgT>0){msgT-=dt;if(msgT<=0
  /* interacción */
  RU.inter=null;let bd=99;const cand=(dist,text,act)=>{if(dist<bd){bd=dist;RU.inter={text,act};}};
  for(const it of RU.items){if(it.taken)continue;const di=Math.hypot(it.x-S.x,it.z-S.z);if(di<1.9)cand(di,{fuse:'Coger el fusible',shell:'Coger los cartuchos',bat:'Coger las pilas',flash:'Coger el fogonazo',note:'Leer la nota',gun:'Coger la escopeta'}[it.type],()=>rTake(it));}
- if(RU.grid[4][9]==='W'){const di=Math.hypot(rwx(9)+RU.T/2+.2-S.x,rwz(4)-S.z);if(di<1.6)cand(di,'Golpear la pared hueca',()=>{RU.grid[4][9]='.';RU.special.W.visible=false;SND.boom(.35);nz(1.2,.4,'lowpass',500);S.shake=.8;say('La pared se viene abajo. Hay una sala detrás.',4);});}
+ if(RU.grid[4][9]==='W'){const di=Math.hypot(rwx(9)-RU.T/2-.2-S.x,rwz(4)-S.z);if(di<2.2)cand(di,'Golpear la pared hueca',()=>{RU.grid[4][9]='.';RU.special.W.visible=false;SND.boom(.35);nz(1.2,.4,'lowpass',500);S.shake=.8;say('La pared se viene abajo. Hay una sala detrás.',4);});}
  {const gp=RU.genP,di=Math.hypot(gp.x-S.x,gp.z+.2-S.z);if(di<2.6)cand(di,S.ru.fuses>=10?'Montar los 10 fusibles en el generador':`Generador · faltan fusibles (${S.ru.fuses}/10)`,()=>{if(S.ru.fuses>=10)ruinEnd(1);else say('Le faltan fusibles.',2);});}
  $('prompt').style.top=S.grabbers>0?'82%':'58%';
  $('prompt').textContent=S.ru.jump>=0?'':S.grabbers>0?'¡Pulsa [E] repetidamente! '+'■'.repeat(S.struggle||0)+'□'.repeat(STRUGGLE-(S.struggle||0)):RU.inter?'[E] '+RU.inter.text:'';
