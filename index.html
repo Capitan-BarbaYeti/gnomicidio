@@ -1485,7 +1485,7 @@ function maestroZone(dt,falling){const ZN=PK.pl[S.pk.last]?.zone,ZD=MZ[ZN];if(!Z
     G.geometry=PK.gReach[0];G.position.set(J.x1,B.minH-7,J.z1);G.rotation.set(0,Math.atan2(S.x-J.x1,S.z-J.z1),0);
     if(J.t>2.2){S.pk.gd=Math.max(S.pk.gd,J.forkD-5);S.pk.gj=null;}}
    if(J.t>.9&&!falling&&Math.hypot(S.x-J.x1,S.z-J.z1)<3.6)parkDie('¡El gigante te ha aplastado!');}
-  else{const gap=dp-S.pk.gd,spd=GIANT_V+Math.max(0,gap-20)*.4;if(!falling)S.pk.gd+=Math.min(14,spd)*dt;
+  else{const gap=dp-S.pk.gd,spd=GIANT_V+Math.max(0,gap-20)*.4;if(!falling)S.pk.gd+=Math.min(28,spd)*dt;
    const q=zPathAt(P,S.pk.gd),ph=S.pk.gd/4.6,fr=((Math.floor(ph*4)%4)+4)%4,near=gap<10;G.geometry=(near?PK.gReach:PK.gWalk)[fr];
    const bob=Math.abs(Math.sin(ph*Math.PI))*.9;G.position.set(q.x,B.minH-7+bob,q.z);const toP=Math.atan2(S.x-q.x,S.z-q.z),path=Math.atan2(q.tx,q.tz);G.rotation.set(0,path+wrap(toP-path)*.6,Math.sin(ph*Math.PI)*.06);
    if(fr!==S.pk.gFr){S.pk.gFr=fr;if(fr===0||fr===2){SND.boom(.35);const dd=Math.hypot(q.x-S.x,q.z-S.z);S.shake=Math.max(S.shake,Math.max(.2,1.4-dd*.05));const side=fr===0?1:-1,fx=q.x+Math.cos(G.rotation.y)*side*2.2,fz=q.z-Math.sin(G.rotation.y)*side*2.2;
@@ -1493,7 +1493,7 @@ function maestroZone(dt,falling){const ZN=PK.pl[S.pk.last]?.zone,ZD=MZ[ZN];if(!Z
    if(!falling&&gap<3)parkDie('¡El gigante te ha alcanzado!');}}
  else if(!S.pk.fin)G.visible=false;
  for(const sp of PK.splash){if(sp.t<=0)continue;sp.t-=dt;sp.v.y-=18*dt;sp.o.position.addScaledVector(sp.v,dt);if(sp.t<=0||sp.o.position.y<B.minH-7.5){sp.t=0;sp.o.visible=false;}}}
-const tmpC=new THREE.Color();let AVAL_V=6.9,GIANT_V=9.8;
+const tmpC=new THREE.Color();let AVAL_V=13.8,GIANT_V=19.6;
 /* escena de agradecimiento */
 const TS={scene:new THREE.Scene()};
 {const sc=TS.scene;sc.background=new THREE.Color(0);sc.add(new THREE.HemisphereLight(0xffffff,0x202020,.9));const sp=new THREE.SpotLight(0xfff0d8,40,20,.6,.5,1.2);sp.position.set(0,4,4);sp.target.position.set(0,.5,0);sc.add(sp,sp.target);
