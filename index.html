@@ -885,7 +885,7 @@ function drawMenu3D(now){if(CALIB){const u=post.uniforms;u.flash.value=u.grab.va
 let MSTATE='title',msel=0;
 const srLabel=()=>'Speedrun'+(bestSR()!=null?' · '+fmt(bestSR()):'');
 function trySpeed(){if(hasSave()&&!S.speed)panel('srw');else startSpeed();}
-function menuOpts(){if(MSTATE==='pause'&&S.dlc)return [['Continuar',resume],['Reiniciar',S.dlc==='park'?parkStart:S.dlc==='ruin'?ruinStart:arenaStart],['Salir al menú principal',quitToTitle],['Opciones',()=>panel('opt')]];return MSTATE==='pause'?[['Continuar',resume],S.speed?['Reiniciar speedrun',startSpeed]:['Speedrun',trySpeed],['Nueva partida',startNew],['Finales',()=>panel('fin')],['Logros',()=>panel('log')],['Opciones',()=>panel('opt')],['Extras',()=>panel('ext')],['DLC',()=>panel('dlc')]].filter(Boolean):[hasSave()?['Continuar',continueGame]:null,[hasSave()?'Nueva partida':'Jugar',startNew],[srLabel(),trySpeed],['Finales',()=>panel('fin')],['Logros',()=>panel('log')],['Opciones',()=>panel('opt')],['Extras',()=>panel('ext')],['DLC',()=>panel('dlc')]].filter(Boolean);}
+function menuOpts(){if(MSTATE==='pause'&&S.dlc)return [['Continuar',resume],['Reiniciar',S.dlc==='park'?parkStart:S.dlc==='ruin'?ruinStart:arenaStart],['Salir al menú principal',quitToTitle],['Opciones',()=>panel('opt')]];return MSTATE==='pause'?[['Continuar',resume],S.speed?['Reiniciar speedrun',startSpeed]:['Speedrun',trySpeed],['Nueva partida',startNew],['Finales',()=>panel('fin')],['Logros',()=>panel('log')],['Opciones',()=>panel('opt')],['Extras',()=>panel('ext')],['Speedruns',()=>panel('sr')],['DLC',()=>panel('dlc')]].filter(Boolean):[hasSave()?['Continuar',continueGame]:null,[hasSave()?'Nueva partida':'Jugar',startNew],[srLabel(),trySpeed],['Finales',()=>panel('fin')],['Logros',()=>panel('log')],['Opciones',()=>panel('opt')],['Extras',()=>panel('ext')],['Speedruns',()=>panel('sr')],['DLC',()=>panel('dlc')]].filter(Boolean);}
 function renderMenu(){$('menu').classList.remove('pan');const l=$('mlist');l.innerHTML='';$('panel').innerHTML='';menuOpts().forEach(([t,f],i)=>{const b=document.createElement('button');b.className='opt'+(i===msel?' sel':'');b.textContent=t;b.onclick=()=>{initAudio();f();};b.onmouseenter=()=>{msel=i;[...l.children].forEach((c,j)=>c.classList.toggle('sel',j===i));};l.appendChild(b);});
  $('tag').textContent=MSTATE==='pause'?'Pausa. Siguen ahí.':'No dejes que se acerquen en la oscuridad.';}
 function setOpt(k,v){OPTS[k]=v;LS.set('raices.opts',OPTS);post.uniforms.bri.value=OPTS.bri;applyAudio();}
@@ -907,6 +907,7 @@ function panel(which){const l=$('mlist'),p=$('panel');l.innerHTML='';msel=0;CALI
   const go=document.createElement('button');go.className='opt';go.textContent='Entrar igualmente';go.onclick=()=>{clearSave();startSpeed();};p.appendChild(go);
   const no=document.createElement('button');no.className='opt sel';no.textContent='Volver';no.onclick=()=>renderMenu();p.appendChild(no);msel=1;return;}
  else if(which==='dlc'){dlcPanel(p);}
+ else if(which==='sr'){srPanel(p);}
  else if(which==='fin'){p.innerHTML='<h2>FINALES '+FOUND.length+'/5</h2><ol>'+ENDNAMES.map((n,i)=>FOUND.includes(i+1)?`<li>${n}</li>`:'<li class="lock">????????</li>').join('')+'</ol>';}
  else{p.innerHTML='<h2>EXTRAS · FONDO</h2><div class="chips">'+Object.entries(FONDOS).map(([k,f])=>{const lock=k==='setas'&&!FOUND.includes(5);return `<button class="chip${FONDO===k?' on':''}" data-k="${k}"${lock?' disabled':''}>${lock?'???':f.label}</button>`;}).join('')+'</div>';
   p.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{FONDO=b.dataset.k;LS.set('raices.fondo',FONDO);try{applyDay();}catch(e){}panel('ext');});}
@@ -1807,11 +1808,9 @@ function ruinTorch(dt,on){const t=RU.torch;tmpV.set(.22,-.18,0);camera.localToWo
  if(on)t.intensity=(S.torchOn&&S.battery>0&&!S.torchFlick&&S.ru.jump<0)?34*(S.battery<18?R(.5,1):1):0;
  RU.muz.position.copy(camera.position);
  if(RU.vm.visible){const k=S.ru.kick;RU.vmL.makeRotationX(k*.35);RU.vmL.setPosition(.2,-.2-k*.02,-.32+k*.08);RU.vm.matrix.multiplyMatrices(camera.matrixWorld,RU.vmL);RU.vm.matrixWorldNeedsUpdate=true;}}
-function dlcPanel(p){const fr=foundRU();
- p.innerHTML='<h2>DLC</h2>';
- const mk=(t,f,h)=>{const b=document.createElement('button');b.className='opt';b.style.display='block';b.innerHTML=t+(h?' <small style="opacity:.55;font-size:.7em">'+h+'</small>':'');b.onclick=()=>{initAudio();f();};p.appendChild(b);};
- for(const k of['setas','mar','caida','lava','luna']){const b2=bestPK(k);mk(COURSE_DEFS[k].label,()=>parkStart(k),b2!=null?fmt(b2):'');}
- mk('El Sanatorio',ruinStart,fr.length+'/3');const ba=bestAR();mk('El Coliseo',arenaStart,ba!=null?fmt(ba):'');}
+function dlcMk(p){return (t,f,h)=>{const b=document.createElement('button');b.className='opt';b.style.display='block';b.innerHTML=t+(h?' <small style="opacity:.55;font-size:.7em">'+h+'</small>':'');b.onclick=()=>{initAudio();f();};p.appendChild(b);};}
+function dlcPanel(p){const fr=foundRU(),mk=dlcMk(p);p.innerHTML='<h2>DLC</h2>';mk('El Sanatorio',ruinStart,fr.length+'/3');const ba=bestAR();mk('El Coliseo',arenaStart,ba!=null?fmt(ba):'');}
+function srPanel(p){const mk=dlcMk(p);p.innerHTML='<h2>SPEEDRUNS</h2>';for(const k of['setas','mar','caida','lava','luna']){const b2=bestPK(k);mk(COURSE_DEFS[k].label,()=>parkStart(k),b2!=null?fmt(b2):'');}}
 
 let mt=0;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
