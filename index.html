@@ -1462,7 +1462,7 @@ function zPathProj(P,x,z){let best=1e9,bd=0;for(let i=1;i<P.pts.length;i++){cons
 function zPathAt(P,d){const pts=P.pts;if(d<=0){const a=pts[0],b=pts[1],L=Math.hypot(b[0]-a[0],b[2]-a[2])||1,tx=(b[0]-a[0])/L,tz=(b[2]-a[2])/L;return {x:a[0]+tx*d,y:a[1],z:a[2]+tz*d,tx,tz};}
  for(let i=1;i<pts.length;i++){if(P.cum[i]>=d||i===pts.length-1){const a=pts[i-1],b=pts[i],L=P.cum[i]-P.cum[i-1]||1,t=Math.min(1.5,(d-P.cum[i-1])/L),tx=(b[0]-a[0])/L,tz=(b[2]-a[2])/L;return {x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,z:a[2]+(b[2]-a[2])*t,tx,tz};}}}
 function maestroZone(dt,falling){const ZN=PK.pl[S.pk.last]?.zone,ZD=MZ[ZN];if(!ZD)return;const B=PK.zb[ZN]||{};
- if(S.pk.zone!==ZN){S.pk.zone=ZN;S.pk.zjust=true;say(ZD.name,2);if(ZN==='volcan'){S.pk.zl=B.minH-5;}if(ZN==='avalancha'){S.pk.hd=-10;S.pk.hT=0;}if(ZN==='gigante'){S.pk.gd=-13;S.pk.gFr=-1;S.pk.gj=null;}}
+ if(S.pk.zone!==ZN){S.pk.zone=ZN;S.pk.zjust=true;say(ZD.name,2);S.pk.seen=S.pk.seen||{};if((ZN==='avalancha'||ZN==='gigante')&&!S.pk.seen[ZN]){S.pk.seen[ZN]=1;S.pk.intro={t:0,yaw0:S.yaw,p0:S.pitch};}if(ZN==='volcan'){S.pk.zl=B.minH-5;}if(ZN==='avalancha'){S.pk.hd=-10;S.pk.hT=0;}if(ZN==='gigante'){S.pk.gd=-13;S.pk.gFr=-1;S.pk.gj=null;}}
  const sc=PK.scene,k=S.pk.zjust?1:Math.min(1,dt*1.5);S.pk.zjust=false;tmpC.setHex(ZD.bg);sc.background.lerp(tmpC,k);sc.fog.color.copy(sc.background);sc.fog.density+=(ZD.fog-sc.fog.density)*k;if(PK.hemi){tmpC.setHex(ZD.hemi);PK.hemi.color.lerp(tmpC,k);PK.hemi.intensity+=(ZD.hi-PK.hemi.intensity)*k;}
  S.pk.voidY=B.floor!=null?B.floor+.8:PK.minH-25;
  if(PK.lava_volcan){if(ZN==='volcan'&&!falling&&!S.pk.done)S.pk.zl+=ZD.lava*dt;PK.lava_volcan.position.y=ZN==='volcan'?S.pk.zl:-999;if(ZN==='volcan'){S.pk.voidY=S.pk.zl;if(!falling&&!S.pk.done&&S.y<S.pk.zl+.05)parkDie('¡Te ha alcanzado la lava!');}}
@@ -1545,6 +1545,12 @@ function parkFinishCard(){const t=S.pk.finalT??S.srT,best=bestPK(),rec=best==nul
   '<div class="st"><span style="all:unset">'+(PK.def.noCP?'Intentos':PK.def.fall?'Muertes':'Caídas')+'</span><i>'+(PK.def.noCP?S.pk.falls+1:S.pk.falls)+'</i><span style="all:unset">Mejor cadena de bunny hop</span><i>'+S.hopMax+' saltos</i></div>');}
 function parkUpdate(dt){S.time+=dt;if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').style.opacity=0;}S.flash=Math.max(0,S.flash-dt*1.6);
  if(S.pk.fin){maestroFinale(dt);listener();return;}
+ if(S.pk.intro&&!S.pk.tp){const I=S.pk.intro;I.t+=dt;const ZN=PK.pl[S.pk.last]?.zone;let tx=S.x,tz=S.z,ty=S.y+4;
+  if(ZN==='avalancha'&&PK.wave){const W=PK.wave;tx=W.a.x+W.ax*(S.pk.hd-4)+W.lx*W.sc0;tz=W.a.z+W.az*(S.pk.hd-4)+W.lz*W.sc0;ty=W.base+8;}else if(ZN==='gigante'){const G=PK.giant;tx=G.position.x;tz=G.position.z;ty=G.position.y+9;}
+  const ty2=Math.atan2(-(tx-S.x),-(tz-S.z)),tp2=Math.atan2(ty-(S.y+1.55),Math.hypot(tx-S.x,tz-S.z));const k=I.t<.9?ss(0,.9,I.t):I.t<2.1?1:1-ss(2.1,3,I.t);
+  const yaw=I.yaw0+wrap(ty2-I.yaw0)*k,pit=lerp(I.p0,tp2,k);S.srOn=false;camera.position.set(S.x,S.y+1.55,S.z);camera.rotation.set(pit,yaw,0);camera.updateMatrixWorld();camFrust();
+  {const zk=Object.keys(PK.def.zones);$('obj').textContent=`Sección ${zk.indexOf(ZN)+1}/${zk.length} · ${PK.def.zones[ZN].name}`;}
+  if(I.t>1&&!I.roar){I.roar=1;crowd(4,.6);}maestroZone(0,true);$('srt').textContent=fmt(S.srT);if(I.t>=3){S.pk.intro=null;S.yaw=I.yaw0;S.pitch=I.p0;}listener();return;}
  if(S.pk.tp){const tp=S.pk.tp;tp.t+=dt;if(tp.t<.35)S.dark=Math.min(1,tp.t/.35);else if(!tp.done){tp.done=1;const n=PK.pl.findIndex((q,i)=>i>tp.from&&q.type==='zs');if(n>=0){const z=PK.pl[n];S.x=z.x;S.z=z.z;S.y=z.h;S.apex=z.h;S.vel={x:0,z:0};S.vy=0;S.air=false;S.slide=null;S.spin=null;S.hops=0;S.pk.last=n;S.pk.cp=n;S.pk.cpTime=S.srT;S.srOn=false;S.pk.zone=null;
    const nx=PK.pl[n+1];if(nx){const w=pkWP(nx);S.yaw=Math.atan2(-(w[0]-z.x),-(w[1]-z.z));}S.pitch=-.1;}S.dark=1;}else{S.dark=Math.max(0,1-(tp.t-.35)*2.5);if(tp.t>.75)S.pk.tp=null;}
   camera.position.set(S.x,S.y+1.55,S.z);dlcCam(false,0);camFrust();if(PK.def.zones)maestroZone(0,true);$('srt').textContent=fmt(S.srT);listener();return;}
