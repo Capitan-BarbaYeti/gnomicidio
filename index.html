@@ -1462,7 +1462,7 @@ function zPathProj(P,x,z){let best=1e9,bd=0;for(let i=1;i<P.pts.length;i++){cons
 function zPathAt(P,d){const pts=P.pts;if(d<=0){const a=pts[0],b=pts[1],L=Math.hypot(b[0]-a[0],b[2]-a[2])||1,tx=(b[0]-a[0])/L,tz=(b[2]-a[2])/L;return {x:a[0]+tx*d,y:a[1],z:a[2]+tz*d,tx,tz};}
  for(let i=1;i<pts.length;i++){if(P.cum[i]>=d||i===pts.length-1){const a=pts[i-1],b=pts[i],L=P.cum[i]-P.cum[i-1]||1,t=Math.min(1.5,(d-P.cum[i-1])/L),tx=(b[0]-a[0])/L,tz=(b[2]-a[2])/L;return {x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,z:a[2]+(b[2]-a[2])*t,tx,tz};}}}
 function maestroZone(dt,falling){const ZN=PK.pl[S.pk.last]?.zone,ZD=MZ[ZN];if(!ZD)return;const B=PK.zb[ZN]||{};
- if(S.pk.zone!==ZN){S.pk.zone=ZN;S.pk.zjust=true;say(ZD.name,2);S.pk.seen=S.pk.seen||{};if((ZN==='avalancha'||ZN==='gigante')&&!S.pk.seen[ZN]){S.pk.seen[ZN]=1;S.pk.intro={t:0,yaw0:S.yaw,p0:S.pitch};}if(ZN==='volcan'){S.pk.zl=B.minH-5;}if(ZN==='avalancha'){S.pk.hd=-10;S.pk.hT=0;}if(ZN==='gigante'){S.pk.gd=-13;S.pk.gFr=-1;S.pk.gj=null;}}
+ if(S.pk.zone!==ZN){S.pk.zone=ZN;S.pk.zjust=true;say(ZD.name,2);S.pk.seen=S.pk.seen||{};if((ZN==='avalancha'||ZN==='gigante')&&!S.pk.seen[ZN]){S.pk.seen[ZN]=1;S.pk.intro={t:0,yaw0:S.yaw,p0:S.pitch};}if(ZN==='volcan'){S.pk.zl=B.minH-5;}if(ZN==='avalancha'){S.pk.hd=-16;S.pk.hT=0;}if(ZN==='gigante'){S.pk.gd=-17;S.pk.gFr=-1;S.pk.gj=null;}}
  const sc=PK.scene,k=S.pk.zjust?1:Math.min(1,dt*1.5);S.pk.zjust=false;tmpC.setHex(ZD.bg);sc.background.lerp(tmpC,k);sc.fog.color.copy(sc.background);sc.fog.density+=(ZD.fog-sc.fog.density)*k;if(PK.hemi){tmpC.setHex(ZD.hemi);PK.hemi.color.lerp(tmpC,k);PK.hemi.intensity+=(ZD.hi-PK.hemi.intensity)*k;}
  S.pk.voidY=B.floor!=null?B.floor+.8:PK.minH-25;
  if(PK.lava_volcan){if(ZN==='volcan'&&!falling&&!S.pk.done)S.pk.zl+=ZD.lava*dt;PK.lava_volcan.position.y=ZN==='volcan'?S.pk.zl:-999;if(ZN==='volcan'){S.pk.voidY=S.pk.zl;if(!falling&&!S.pk.done&&S.y<S.pk.zl+.05)parkDie('¡Te ha alcanzado la lava!');}}
@@ -1475,7 +1475,7 @@ function maestroZone(dt,falling){const ZN=PK.pl[S.pk.last]?.zone,ZD=MZ[ZN];if(!Z
    const along=F-back+curl*.6+Math.sin(t*2+d.ph)*.3;const x=WV.a.x+WV.ax*along+WV.lx*d.s,z=WV.a.z+WV.az*along+WV.lz*d.s,y=WV.base+crest+Math.sin(t*3+d.ph)*.4;
    e.set(t*d.sp+d.ph,d.ph*3+t*.5,Math.sin(t*2+d.ph));q.setFromEuler(e);m.compose(v.set(x,y,z),q,sv.setScalar(d.sc));WV.inst.setMatrixAt(i,m);}
   WV.inst.instanceMatrix.needsUpdate=true;WV.inst.visible=true;
-  const B2=WV.body;B2.visible=true;B2.position.set(WV.a.x+WV.ax*(F-24)+WV.lx*WV.sc0,WV.base+8,WV.a.z+WV.az*(F-22)+WV.lz*WV.sc0);B2.rotation.set(-1.25,Math.atan2(WV.ax,WV.az),0);
+  const B2=WV.body;B2.visible=false;if(0)B2.position.set(WV.a.x+WV.ax*(F-24)+WV.lx*WV.sc0,WV.base+8,WV.a.z+WV.az*(F-22)+WV.lz*WV.sc0);B2.rotation.set(-1.25,Math.atan2(WV.ax,WV.az),0);
   if(!falling&&gap<.5)parkDie('¡La ola de gnomos te ha arrollado!');}
  else if(WV){WV.inst.visible=false;WV.body.visible=false;}
  const G=PK.giant;if(ZN==='gigante'&&!S.pk.done){const P=PK.zpath.gigante,dp=zPathProj(P,S.x,S.z);G.visible=true;
@@ -1493,7 +1493,7 @@ function maestroZone(dt,falling){const ZN=PK.pl[S.pk.last]?.zone,ZD=MZ[ZN];if(!Z
    if(!falling&&gap<3)parkDie('¡El gigante te ha alcanzado!');}}
  else if(!S.pk.fin)G.visible=false;
  for(const sp of PK.splash){if(sp.t<=0)continue;sp.t-=dt;sp.v.y-=18*dt;sp.o.position.addScaledVector(sp.v,dt);if(sp.t<=0||sp.o.position.y<B.minH-7.5){sp.t=0;sp.o.visible=false;}}}
-const tmpC=new THREE.Color();let AVAL_V=4.6,GIANT_V=7.0;
+const tmpC=new THREE.Color();let AVAL_V=6.9,GIANT_V=9.8;
 /* escena de agradecimiento */
 const TS={scene:new THREE.Scene()};
 {const sc=TS.scene;sc.background=new THREE.Color(0);sc.add(new THREE.HemisphereLight(0xffffff,0x202020,.9));const sp=new THREE.SpotLight(0xfff0d8,40,20,.6,.5,1.2);sp.position.set(0,4,4);sp.target.position.set(0,.5,0);sc.add(sp,sp.target);
