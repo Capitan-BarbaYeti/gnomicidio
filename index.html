@@ -296,33 +296,33 @@ const box=(w,h,d,m,x,y,z,p)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d
 const cyl=(r1,r2,h,m,x,y,z,p,seg=8)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);o.position.set(x,y,z);p.add(o);return o;};
 
 /* ================= GNOMOS: GEOMETRÍA ================= */
-const COL={hat:0x7e1a12,shirt:0x1d3570,pants:0x274a1d,boot:0x121212,beard:0xbdb9ae,skin:0xb98a6e,nose:0xc0705e,belt:0x24160c,eye:0x050505};
+const COL={hat:0x5e130f,shirt:0x142554,pants:0x274a1d,boot:0x121212,beard:0xbdb9ae,skin:0xb98a6e,nose:0xc0705e,belt:0x24160c,eye:0x050505};
 function buildGnome(P,C=COL){
  const parts=[],cc=new THREE.Color();
  const add=(geo,hex,node)=>{node.updateMatrixWorld(true);const g=geo.clone();g.applyMatrix4(node.matrixWorld);cc.setHex(hex);const a=new Float32Array(g.attributes.position.count*3);for(let i=0;i<a.length;i+=3){a[i]=cc.r;a[i+1]=cc.g;a[i+2]=cc.b;}g.setAttribute('color',new THREE.BufferAttribute(a,3));parts.push(g);};
  const N=(par,x,y,z,rx=0,ry=0,rz=0)=>{const o=new THREE.Object3D();o.position.set(x,y,z);o.rotation.set(rx,ry,rz);par.add(o);return o;};
  const root=new THREE.Object3D(),hips=N(root,0,.31,0,0,P.twist||0,0);
- add(new THREE.CylinderGeometry(.17,.16,.09,10),C.pants,hips);
+ add(new THREE.CylinderGeometry(.17,.16,.09,16),C.pants,hips);
  for(const sd of [-1,1]){const L=sd<0?P.legL:P.legR;
-  const th=N(hips,.085*sd,-.02,0,L[0],0,.05*sd);const tg=new THREE.CylinderGeometry(.068,.062,.15,7);tg.translate(0,-.075,0);add(tg,C.pants,th);
-  const sh=N(th,0,-.15,0,L[1]);const sg=new THREE.CylinderGeometry(.062,.058,.13,7);sg.translate(0,-.065,0);add(sg,C.pants,sh);
-  const ft=N(sh,0,-.14,0,L[2]||0);const bg=new THREE.BoxGeometry(.13,.08,.21);bg.translate(0,-.01,.035);add(bg,C.boot,ft);}
+  const th=N(hips,.085*sd,-.02,0,L[0],0,.05*sd);add(new THREE.SphereGeometry(.068,10,7),C.pants,th);const tg=new THREE.CylinderGeometry(.068,.062,.15,10);tg.translate(0,-.075,0);add(tg,C.pants,th);
+  const sh=N(th,0,-.15,0,L[1]);add(new THREE.SphereGeometry(.062,10,7),C.pants,sh);const sg=new THREE.CylinderGeometry(.062,.058,.13,10);sg.translate(0,-.065,0);add(sg,C.pants,sh);
+  const ft=N(sh,0,-.14,0,L[2]||0);const bg=new THREE.BoxGeometry(.13,.08,.17);bg.translate(0,-.01,.015);add(bg,C.boot,ft);const toe=new THREE.CylinderGeometry(.065,.065,.08,12,1,false,0,Math.PI);toe.rotateZ(Math.PI/2);toe.rotateY(Math.PI/2);toe.translate(0,-.01,.1);add(toe,C.boot,ft);}
  const torso=N(hips,0,.02,0,P.lean[0],P.lean[1],P.lean[2]);
- const tg=new THREE.CylinderGeometry(.15,.19,.33,10);tg.translate(0,.165,0);add(tg,C.shirt,torso);
- const belt=new THREE.CylinderGeometry(.195,.195,.045,10);belt.translate(0,.03,0);add(belt,C.belt,torso);
+ const prof=[[0,0],[.19,0],[.185,.08],[.172,.18],[.162,.25],[.15,.29],[.125,.322],[.085,.342],[0,.35]].map(p=>new THREE.Vector2(p[0],p[1]));add(new THREE.LatheGeometry(prof,16),C.shirt,torso);
+ const belt=new THREE.CylinderGeometry(.195,.195,.045,16);belt.translate(0,.03,0);add(belt,C.belt,torso);
  for(const sd of [-1,1]){const A=sd<0?P.armL:P.armR;
-  const sh=N(torso,.175*sd,.28+(A[3]||0),0,A[0],0,A[1]*sd);const ug=new THREE.CylinderGeometry(.058,.05,.17,7);ug.translate(0,-.085,0);add(ug,C.shirt,sh);
-  const el=N(sh,0,-.17,0,A[2]);const fg=new THREE.CylinderGeometry(.05,.045,.14,7);fg.translate(0,-.07,0);add(fg,C.shirt,el);
-  add(new THREE.SphereGeometry(.055,7,5),C.skin,N(el,0,-.17,0));}
+  const sh=N(torso,.158*sd,.285+(A[3]||0),0,A[0],0,A[1]*sd);add(new THREE.SphereGeometry(.064,12,8),C.shirt,sh);const ug=new THREE.CylinderGeometry(.06,.052,.17,10);ug.translate(0,-.085,0);add(ug,C.shirt,sh);
+  const el=N(sh,0,-.17,0,A[2]);add(new THREE.SphereGeometry(.052,10,7),C.shirt,el);const fg=new THREE.CylinderGeometry(.052,.046,.14,10);fg.translate(0,-.07,0);add(fg,C.shirt,el);
+  add(new THREE.CylinderGeometry(.05,.05,.02,10).translate(0,-.15,0),C.shirt,el);add(new THREE.SphereGeometry(.056,12,8).scale(1,1.08,.92),C.skin,N(el,0,-.18,0));}
  const head=N(torso,0,.35,0,P.head[0],P.head[1],P.head[2]);
- add(new THREE.SphereGeometry(.125,10,8).translate(0,.1,0),C.skin,head);
- add(new THREE.SphereGeometry(.042,7,5).translate(0,.085,.122),C.nose,head);
- for(const sd of [-1,1])add(new THREE.SphereGeometry(.016,5,4).translate(.045*sd,.125,.108),C.eye,head);
- const bd=new THREE.SphereGeometry(.135,9,7);bd.scale(1.05,1.1,.75);bd.translate(0,0,.06);add(bd,C.beard,head);
- const bt=new THREE.ConeGeometry(.12,.26,9);bt.rotateX(Math.PI);bt.translate(0,-.15,.07);add(bt,C.beard,head);
- const mu=new THREE.SphereGeometry(.06,7,5);mu.scale(1.6,.55,.8);mu.translate(0,.055,.115);add(mu,C.beard,head);
+ add(new THREE.SphereGeometry(.125,16,12).translate(0,.1,0),C.skin,head);
+ add(new THREE.SphereGeometry(.042,12,8).translate(0,.085,.122),C.nose,head);
+ for(const sd of [-1,1])add(new THREE.SphereGeometry(.016,8,6).translate(.045*sd,.125,.108),C.eye,head);
+ const bd=new THREE.SphereGeometry(.135,14,10);bd.scale(1.05,1.1,.75);bd.translate(0,0,.06);add(bd,C.beard,head);
+ const bt=new THREE.ConeGeometry(.12,.26,14);bt.rotateX(Math.PI);bt.translate(0,-.15,.07);add(bt,C.beard,head);
+ const mu=new THREE.SphereGeometry(.06,12,8);mu.scale(1.6,.55,.8);mu.translate(0,.055,.115);add(mu,C.beard,head);
  for(const sd of [-1,1]){const br=new THREE.BoxGeometry(.06,.018,.02);br.translate(.048*sd,.155,.112);add(br,C.beard,head);}
- const hat=N(head,0,.19,0,P.hat||-.12,0,P.hatZ||0);const hg=new THREE.ConeGeometry(.142,.46,11);hg.translate(0,.23,0);add(hg,C.hat,hat);
+ const hat=N(head,0,.19,0,P.hat||0,0,P.hatZ||0);const hg=new THREE.ConeGeometry(.142,.46,18);hg.translate(0,.23,0);add(hg,C.hat,hat);
  const g=mergeGeometries(parts);g.scale(.88,.88,.88);g.computeBoundingBox();const mn=g.boundingBox.min.y;g.translate(0,-mn,0);g.userData.hip=.31*.88-mn;g.computeBoundingSphere();return g;
 }
 const POSES=[
