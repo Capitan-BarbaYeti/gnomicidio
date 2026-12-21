@@ -261,11 +261,11 @@ const MODS={
  sepia:{d:'Recuerdo antiguo: solo cambia el aspecto.'},
  nocturna:{torch:false,d:'Ves en la oscuridad, pero no tienes linterna: solo te protegen las luces del mapa y el fogonazo.'},
  invertido:{shiny:5,ginv:4,d:'Los gnomos shiny salen 5 veces más, y el gigante de gorro azul también es más frecuente.'},
- ojopez:{fov:18,giant:3,d:'Ves mucho más a los lados, pero el gnomo gigante aparece tres veces más.'},
+ ojopez:{fov:18,giant:3,giantDark:true,d:'Ves mucho más a los lados, pero el gigante aparece el triple y, cuando sale, se apagan tu linterna y todas las luces del mapa hasta que lo encuentres y lo mires. Mientras tanto los gnomos siguen moviéndose.'},
  arcoiris:{shiny:12,ginv:8,cnt:1.2,d:'Lluvia de shinys (12 veces más), pero hay un 20% más de gnomos.'},
  palido:{pale:6,paleT:15,d:'El Pálido aparece desde el principio y mucho más a menudo.'},
  sangre:{grab:4,noEsc:true,d:'Una sola agarrada te mata: no puedes soltarte pulsando E.'},
- pesadilla:{alive:true,spd:1.5,cnt:1.45,torch:false,flash:2,grab:4,noEsc:true,pale:6,paleT:15,giant:3,heart:true,rec:true,fov:10,d:'Todo a la vez: sin linterna (visión nocturna), 4 fogonazos con recarga doble como única defensa, latido que te avisa, gnomos un 50% más rápidos y un 45% más numerosos que andan aunque los mires (solo la luz y el fogonazo los paran), una agarrada mata, El Pálido desde el principio y el gigante el triple. Lo más difícil del juego.'}};
+ pesadilla:{giantDark:true,alive:true,spd:1.5,cnt:1.45,torch:false,flash:2,grab:4,noEsc:true,pale:6,paleT:15,giant:3,heart:true,rec:true,fov:10,d:'Todo a la vez: sin linterna (visión nocturna), 4 fogonazos con recarga doble como única defensa, latido que te avisa, gnomos un 50% más rápidos y un 45% más numerosos que andan aunque los mires (solo la luz y el fogonazo los paran), una agarrada mata, El Pálido desde el principio y el gigante el triple, que al salir apaga todas las luces del mapa hasta que lo mires. Lo más difícil del juego.'}};
 let _MC=null,_MCk='';function MOD(){if(S.dlc||S.speed||OPTS.fxon===false)return MOD0;const k=FONDO;if(k!==_MCk){_MCk=k;const m=MODS[k];_MC=m?Object.assign({},MOD0,m):MOD0;}return _MC;}
 let WALKG=null,WALKG_INV=null;function walkG(inv){if(!WALKG){const W=(C,lL,lR,aL,aR)=>buildGnome({legL:lL,legR:lR,lean:[.16,0,0],armL:[aL,.12,0],armR:[aR,.12,0],head:[-.12,0,0]},C);const F=C=>[W(C,[-.55,.15],[.45,.35],.55,-.55),W(C,[-.05,.7],[.1,0],.1,-.1),W(C,[.45,.35],[-.55,.15],-.55,.55),W(C,[.1,0],[-.05,.7],-.1,.1)];WALKG=F(COL);WALKG_INV=F(COL_INV);}return inv?WALKG_INV:WALKG;}
 let STARS=LS.get('raices.stars',[]);
@@ -618,8 +618,8 @@ const POOL=[];
 for(let i=0;i<300;i++){const mesh=new THREE.Mesh(GEOS[0],gnomeMat);mesh.visible=false;scene.add(mesh);
  POOL.push({x:0,z:0,mesh,pose:0,active:false,ang:Math.random()*6.28,step:0,next:R(2,12),frozenUntil:0,pitch:R(560,980),form:R(1500,2600),wave:['sawtooth','square','triangle'][i%3]});}
 let ACTIVE=0;
-function noGo(x,z,pad=0){for(const l of LAMPS)if(l.on&&(x-l.cx)**2+(z-l.cz)**2<(l.noGo+pad)**2)return l;return null;}
-function inZone(x,z){for(const l of LAMPS)if(l.on&&(x-l.cx)**2+(z-l.cz)**2<l.radius**2)return l;return null;}
+function noGo(x,z,pad=0){if(GIANT.dark)return null;for(const l of LAMPS)if(l.on&&(x-l.cx)**2+(z-l.cz)**2<(l.noGo+pad)**2)return l;return null;}
+function inZone(x,z){if(GIANT.dark)return null;for(const l of LAMPS)if(l.on&&(x-l.cx)**2+(z-l.cz)**2<l.radius**2)return l;return null;}
 const STRUGGLE=7;
 function latched(){return POOL.filter(g=>g.active&&g.latched);}
 function latch(g){g.latched=true;S.grabN++;g.ang=Math.atan2(g.z-S.z,g.x-S.x);{const fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);if(Math.cos(g.ang)*fx+Math.sin(g.ang)*fz>.5)S.lookDown=.35;}g.mesh.geometry=(g.inv?GEOS_INV:GEOS)[10];S.shake=Math.max(S.shake,.45);giggle(g,1.2,true,'one');}
@@ -643,8 +643,8 @@ function skyClear(sp){let n=0;near(S.x,S.z,o=>{if(o.h>0&&(o.x-S.x)**2+(o.z-S.z)*
  for(let t=1;t<16;t+=.75){const x=S.x+ca*t,z=S.z+sa*t,yh=1.55+el*t;let hit=false;near(x,z,o=>{if(o.h>yh&&(o.x-x)**2+(o.z-z)**2<3.2)hit=true;});if(hit)return false;}
  return true;}
 function startGiant(sp){const{x,z,top}=sp;
- Object.assign(GIANT,{active:true,t:0,gaze:0,need:R(.5,1),duck:-1,next:.3,x,z,top});GIANT.inv=S.forceInv||Math.random()<.12*MOD().ginv;S.forceInv=false;GIANT.set=GIANT.inv?GEOS_INV:GEOS;const m=GIANT.mesh;m.geometry=GIANT.set[Math.random()<.5?4:3];m.scale.setScalar(top/.95);m.position.set(x,-top*.15,z);m.rotation.y=Math.atan2(S.x-x,S.z-z);m.visible=true;}
-function endGiant(){GIANT.active=false;GIANT.mesh.visible=false;GIANT.lastT=S.time;}
+ Object.assign(GIANT,{active:true,t:0,gaze:0,need:R(1,3),duck:-1,next:.3,x,z,top,dark:!!MOD().giantDark});if(GIANT.dark){say('Se ha ido la luz... búscalo y míralo',3);if(AC){tone(120,30,.9,.35,'sawtooth');nz(.4,.3,'lowpass',300);}}GIANT.inv=S.forceInv||Math.random()<.12*MOD().ginv;S.forceInv=false;GIANT.set=GIANT.inv?GEOS_INV:GEOS;const m=GIANT.mesh;m.geometry=GIANT.set[Math.random()<.5?4:3];m.scale.setScalar(top/.95);m.position.set(x,-top*.15,z);m.rotation.y=Math.atan2(S.x-x,S.z-z);m.visible=true;}
+function endGiant(){GIANT.dark=false;GIANT.active=false;GIANT.mesh.visible=false;GIANT.lastT=S.time;}
 function giantSound(kind){if(!AC)return;const t=AC.currentTime,pan=AC.createPanner();pan.panningModel='HRTF';pan.distanceModel='inverse';pan.refDistance=260;pan.rolloffFactor=.3;setP(pan,GIANT.x,2,GIANT.z);
  const out=AC.createGain();out.gain.value=1;out.connect(pan);pan.connect(busFX);const snd=AC.createGain();snd.gain.value=.5;out.connect(snd);snd.connect(VERB);
  const burst=(type,f,q,g,dur,del=0)=>{const s=AC.createBufferSource();s.buffer=NB;s.loop=true;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const e=AC.createGain();e.gain.setValueAtTime(g,t+del);e.gain.exponentialRampToValueAtTime(.0005,t+del+dur);s.connect(fl);fl.connect(e);e.connect(out);s.start(t+del,Math.random());s.stop(t+del+dur+.05);};
@@ -656,8 +656,8 @@ const GHEAD=new THREE.Vector3();
 function giantUpdate(dt){if(!GIANT.active)return;const G=GIANT;G.t+=dt;
  if(G.duck<0&&G.t<9.8){G.next-=dt;if(G.next<=0){G.next=1.05+R(-.08,.08);giantSound('step');S.shake=Math.max(S.shake,.22);}}
  GHEAD.set(G.x,G.top*.9+G.mesh.position.y,G.z);const inView=frustum.containsPoint(GHEAD);const vx=G.x-camera.position.x,vy=GHEAD.y-camera.position.y,vz=G.z-camera.position.z,vl=Math.hypot(vx,vy,vz),cs=(vx*camDir.x+vy*camDir.y+vz*camDir.z)/vl;
- if(G.duck<0){if(inView&&cs>Math.cos(.26)){G.gaze+=dt;if(G.gaze>G.need){ach('enorme');S.rare.giant=1;if(G.inv)ach('shiny3');G.duck=0;G.mesh.geometry=G.set[2];giantSound('duck');}}else G.gaze=Math.max(0,G.gaze-dt*.5);
-  if(G.t>11){if(!inView)endGiant();else{G.duck=0;G.mesh.geometry=G.set[2];giantSound('duck');}}}
+ if(G.duck<0){if(inView&&cs>Math.cos(.26)){G.gaze+=dt;if(G.gaze>G.need){if(G.dark){G.dark=false;SND.click();say('Vuelve la luz',1.5);}ach('enorme');S.rare.giant=1;if(G.inv)ach('shiny3');G.duck=0;G.mesh.geometry=G.set[2];giantSound('duck');}}else G.gaze=Math.max(0,G.gaze-dt*.5);
+  if(G.t>11&&!G.dark){if(!inView)endGiant();else{G.duck=0;G.mesh.geometry=G.set[2];giantSound('duck');}}}
  else{G.duck+=dt;G.mesh.position.y=-G.top*.15-ss(0,1.6,G.duck)*G.top*.9;if(G.duck>1.8)endGiant();}}
 
 /* ================= TORMENTA ================= */
@@ -1176,7 +1176,7 @@ function collide(){
  for(const o of BIGS){const dx=S.x-o.x,dz=S.z-o.z,d=Math.hypot(dx,dz),m=o.r+.32;if(d<m&&d>1e-4){S.x=o.x+dx/d*m;S.z=o.z+dz/d*m;}}
  for(const b of BOXES){if(S.x>b.x0-.3&&S.x<b.x1+.3&&S.z>b.z0-.3&&S.z<b.z1+.3){const l=S.x-(b.x0-.3),r=(b.x1+.3)-S.x,t=S.z-(b.z0-.3),bo=(b.z1+.3)-S.z,mn=Math.min(l,r,t,bo);if(mn===l)S.x=b.x0-.3;else if(mn===r)S.x=b.x1+.3;else if(mn===t)S.z=b.z0-.3;else S.z=b.z1+.3;}}
  S.x=Math.max(-HALF+2,Math.min(HALF-2,S.x));S.z=Math.max(-HALF+2,Math.min(HALF-2,S.z));}
-const torchLit=()=>S.torchOn&&S.battery>0&&!S.torchFlick;
+const torchLit=()=>S.torchOn&&S.battery>0&&!S.torchFlick&&!GIANT.dark;
 function wrap(a){while(a>Math.PI)a-=6.283;while(a<-Math.PI)a+=6.283;return a;}
 function compass(){
  let T=null,label='';
@@ -1216,7 +1216,8 @@ function update(dt){
  S.torchFlick=S.battery<18&&S.battery>0&&Math.random()<(18-S.battery)/60*dt*30;
  const tl=torchLit();torch.intensity=tl?22*(S.battery<18?R(.5,1):1):0;
  for(const l of LAMPS){if(l.flicker){l.ft-=dt;if(l.ft<0){l.on=!l.on;l.ft=l.on?R(7,13):R(1.5,4);}
-   const fl=l.on?(Math.random()<.06?.3:1):(Math.random()<.04?.5:0);l.light.intensity=l.base*fl;l.bulbM.color.setHex(fl>.4?0xffd49a:0x2a2016);}}
+   const fl=l.on?(Math.random()<.06?.3:1):(Math.random()<.04?.5:0);l.light.intensity=l.base*fl;l.bulbM.color.setHex(fl>.4?0xffd49a:0x2a2016);}
+  if(GIANT.dark){l.light.intensity=0;l.bulbM.color.setHex(0x1a140e);}else if(l.wasDark){l.wasDark=false;if(!l.flicker){l.light.intensity=l.base;l.bulbM.color.setHex(0xffd49a);}}if(GIANT.dark)l.wasDark=true;}
  const zone=inZone(S.x,S.z);if(zone&&S.grabbers>0)releaseAll(true);
  if(S.lookDown>0){S.lookDown-=dt;S.pitch+=(-.55-S.pitch)*Math.min(1,dt*9);}
  if(zone){const i=LAMPS.indexOf(zone);if(S.cp!==i||!zone.visited){if(!zone.visited)say(zone.k==='well'?'El pozo. Su luz los mantiene lejos.':'Luz. Aquí no pueden acercarse.',3);zone.visited=true;S.cp=i;saveGame();}}
@@ -1237,7 +1238,7 @@ function update(dt){
  for(let k=0;ACTIVE<want&&spawned<3&&k<40;k++){const g=POOL.find(p=>!p.active);if(!g)break;const a=R(0,6.28),d=R(24,45),x=S.x+Math.cos(a)*d,z=S.z+Math.sin(a)*d;
   if(Math.abs(x)>HALF-3||Math.abs(z)>HALF-3||noGo(x,z)||!freeAt(x,z,.4))continue;tmpV.set(x,.5,z);if(frustum.containsPoint(tmpV))continue;activate(g,x,z);spawned++;}
  let grabbers=0,nearUnlit=0,shinyLook=false,nearG=99;
- for(const g of POOL){if(!g.active||GIANT.active)continue;
+ for(const g of POOL){if(!g.active||(GIANT.active&&!GIANT.dark))continue;
   const dx=S.x-g.x,dz=S.z-g.z,d=Math.hypot(dx,dz);if(d>50)continue;
   tmpV.set(g.x,.5,g.z);const inView=frustum.containsPoint(tmpV);
   let lit=false;if(tl&&d<21){const vx=g.x-camera.position.x,vy=.5-camera.position.y,vz=g.z-camera.position.z,vl=Math.hypot(vx,vy,vz);if((vx*camDir.x+vy*camDir.y+vz*camDir.z)/vl>COS_T)lit=true;}
@@ -1892,7 +1893,7 @@ function arenaUpdate(dt){S.time+=dt;const T=S.time,A=S.ar;if(msgT>0){msgT-=dt;if
   const fx=Math.sin(G.ang),fz=Math.cos(G.ang);AR.gspot.intensity=140;AR.gspot.target.position.set(fx*10,.4,fz*10);AR.gspot.target.updateMatrixWorld();
   if(!busy&&!A.dead&&S.y<.5){const px=S.x,pz=S.z,dd=Math.hypot(px,pz);if(dd>.4){const ca=(px*fx+pz*fz)/dd;if(Math.acos(Math.min(1,ca))<.07+.2/dd){A.jump=0;A.jumpWhy='El gnomo verde te ha visto';AR.jg.geometry=AR.jgGreen;gnomeScream();arPush(0,0);}}}}
  /* gnomos */
- const tl=S.torchOn&&S.battery>0&&!S.torchFlick,cp=camera.position;let grabbers=0,nearG=99,cnt=0;const spd=Math.min(5,2.6+A.pt*.015),bstep=Math.min(7.5,5+A.pt*.015);
+ const tl=S.torchOn&&S.battery>0&&!S.torchFlick&&!GIANT.dark,cp=camera.position;let grabbers=0,nearG=99,cnt=0;const spd=Math.min(5,2.6+A.pt*.015),bstep=Math.min(7.5,5+A.pt*.015);
  for(const g of AR.gn){if(!g.active)continue;cnt++;const m=g.mesh,dx=S.x-g.x,dz=S.z-g.z,dd=Math.hypot(dx,dz);if(dd<nearG)nearG=dd;
   if(g.latched){g.x=S.x+Math.cos(g.ang)*.72;g.z=S.z+Math.sin(g.ang)*.72;m.position.set(g.x,0,g.z);m.rotation.y=Math.atan2(S.x-g.x,S.z-g.z);grabbers++;g.next-=dt;if(g.next<=0){giggle(g,.9);g.next=R(1.4,2.6);}continue;}
   tmpV.set(g.x,.5,g.z);const vis=frustum.containsPoint(tmpV)&&dd<45;let lit=false;if(vis&&tl&&dd<16){tmpV.set(g.x-cp.x,.5-cp.y,g.z-cp.z).normalize();lit=tmpV.dot(camDir)>Math.cos(.42);}
@@ -2088,7 +2089,7 @@ function ruinUpdate(dt){S.time+=dt;const T=S.time;if(msgT>0){msgT-=dt;if(msgT<=0
  dlcCam(moving,0);camFrust();ruinTorch(dt,true);
  S.blinkT-=dt;let blink=false;if(S.blinkT<=0&&!busy){blink=true;S.dark=.92;S.blinkT=R(2,3);}S.dark=Math.max(0,S.dark-dt*11);
  S.ru.flowT-=dt;if(S.ru.flowT<=0){S.ru.flowT=.25;ruinFlow();}
- const tl=S.torchOn&&S.battery>0&&!S.torchFlick,cp=camera.position;let grabbers=0,nearG=99;const F=RU.flow,W=RU.W;
+ const tl=S.torchOn&&S.battery>0&&!S.torchFlick&&!GIANT.dark,cp=camera.position;let grabbers=0,nearG=99;const F=RU.flow,W=RU.W;
  for(const g of RU.gn){const m=g.mesh;
   if(g.dead){if(g.dying>=0){g.dying+=dt;m.rotation.x=-Math.min(1,g.dying/.25)*Math.PI/2;m.position.y=g.dying>1.5?-(g.dying-1.5)*.5:.12;if(g.dying>3){g.dying=-1;m.visible=false;}}continue;}
   const dx=S.x-g.x,dz=S.z-g.z,dd=Math.hypot(dx,dz);if(dd<nearG)nearG=dd;
