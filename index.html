@@ -137,6 +137,8 @@ body.bright #hud,body.bright #obj,body.bright #msg,body.bright #srt,body.bright 
 <h3>IR A UNA ZONA</h3><div class="row" id="admGo"></div>
 <h3>TRUCOS</h3><div class="row" id="admCheat"></div>
 <h3>FINALES DESBLOQUEADOS (MENÚ)</h3><div class="row" id="admFin"></div>
+<h3>SERES DEL MENÚ</h3><div class="row" id="admMenu"></div>
+<h3>FASE DEL MENÚ (CERCANÍA DE LOS SERES)</h3><div class="row" id="admFase"></div>
 </div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -925,7 +927,9 @@ const MG={};
  const N=300,pa=new Float32Array(N*3);for(let i=0;i<N;i++){pa[i*3]=-10+mrr()*30;pa[i*3+1]=mrr()*8;pa[i*3+2]=-25+mrr()*22;}
  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(pa,3));MG.spores=new THREE.Points(sg,new THREE.PointsMaterial({color:0x9ac4ff,size:.06}));MS.add(MG.spores);
  MG.moon=new THREE.Mesh(new THREE.SphereGeometry(6,16,10),new THREE.MeshBasicMaterial({color:0xa6251a,fog:false}));const mp=along(60,-14);MG.moon.position.set(mp[0],34,mp[1]);MS.add(MG.moon);}
-function menuExtras(c,t){const E=MG.ex;if(!E)return;const has=id=>LOGROS.includes(id);
+const MENU_SERES=[['gnomo','Gnomo normal',null],['shiny','Gnomo gorro azul','¡Shiny!'],['capturado','Gnomo verde','Capturado'],['visita','El Pálido','Visita inesperada'],['enorme','Gnomo gigante','El enorme gnomo'],['shiny3','Gigante gorro azul','¡¡¡SHINY!!!']];
+const MF={};
+function menuExtras(c,t){const E=MG.ex;if(!E)return;const has=id=>MF[id]!=null?MF[id]:LOGROS.includes(id);
  const put=(m,id,D,o)=>{m.visible=has(id);if(!m.visible)return;const q=along(D,o);m.position.set(q[0],0,q[1]);m.rotation.y=Math.atan2(-q[0],-q[1]);};
  const k=Math.min(5,c);
  put(E.inv,'shiny',[22,17,12.5,9,6.2,5.6][k],[2.6,2.4,2.2,2,1.9,3.1][k]);
@@ -935,7 +939,7 @@ function menuExtras(c,t){const E=MG.ex;if(!E)return;const has=id=>LOGROS.include
  for(const[m,id,o]of[[E.giant,'enorme',-2.6],[E.giantInv,'shiny3',2.6]]){m.visible=has(id);if(!m.visible)continue;const q=along(24,o),rise=[-7.6,-6.6,-5.6,-4.6,-3.6,-2.6][k];
   m.position.set(q[0],rise+Math.sin(t*.4+o)*.15,q[1]);m.rotation.set(.12,Math.atan2(-q[0],-q[1])+(o<0?.25:-.25),o<0?.06:-.06);}}
 function menuPlace(c){const L=c<5?[[[20,15,11,7.5,4.4][c],0]]:[[4.4,0],[5.4,1.9],[5.8,-1.8],[8.5,1],[9.6,-1.5],[13,.4]];
- MG.gn.forEach((m,i)=>{const p=L[i];m.visible=!!p;if(!p)return;const q=along(p[0],p[1]);m.position.set(q[0],0,q[1]);m.rotation.y=Math.atan2(-q[0],-q[1]);m.geometry=GEOS[c<5?0:[0,3,1,5,6,4][i]];});}
+ MG.gn.forEach((m,i)=>{const p=L[i];m.visible=!!p&&MF.gnomo!==false;if(!m.visible)return;const q=along(p[0],p[1]);m.position.set(q[0],0,q[1]);m.rotation.y=Math.atan2(-q[0],-q[1]);m.geometry=GEOS[c<5?0:[0,3,1,5,6,4][i]];});}
 const CS=new THREE.Scene();CS.background=new THREE.Color(0);const cCam=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.05,20);cCam.position.set(0,.5,3.3);cCam.lookAt(0,.45,0);
 [[.42,.0045],[1.18,.05]].forEach(([x,k])=>{const m=new THREE.MeshBasicMaterial({vertexColors:true});m.color.setRGB(k,k,k);const g=new THREE.Mesh(GEOS[0],m);g.position.set(x,0,0);g.rotation.y=-.15;CS.add(g);});
 function drawMenu3D(now){if(CALIB){const u=post.uniforms;u.flash.value=u.grab.value=u.dark.value=u.fade.value=u.tintA.value=0;u.time.value=now/1000;renderer.setRenderTarget(rt);renderer.render(CS,cCam);renderer.setRenderTarget(null);renderer.render(postScene,postCam);return;}
@@ -1333,6 +1337,10 @@ function buildAdmin(){
  mk('admGo',[['Inicio',()=>goTo(0,3)],...LOCS.map((l,i)=>[`${i+1}. ${l.name}`,()=>goTo(l.px+2,l.pz+2)]),['11. La central',()=>goTo(MCH.lx,MCH.lz+3)],['Furgoneta',()=>goTo(VAN.x+1,VAN.z+3.5)],['Pozo',()=>goTo(WELL.x+2,WELL.z+2)],['Poblado de setas',()=>goTo(VILL.x,VILL.z-20)],['Cabaña A',()=>goTo(56,22)],['Cabaña B',()=>goTo(-50,20)],['Cabaña C',()=>goTo(8,-58)]]);
  mk('admCheat',[['Todas las piezas de la máquina',()=>{S.mtaken.fill(true);S.mp=10;PIECES.forEach(p=>p.mesh.visible=false);}],['Piezas de la furgoneta',()=>{S.ctaken.fill(true);S.cp3=3;CARP.forEach(p=>p.mesh.visible=false);}],['Todas las notas',()=>{S.ntaken.fill(true);S.nn=10;NOTEOBJ.forEach(n=>n.mesh.visible=false);}],
   ['Linterna y fogonazos al máximo',()=>{S.battery=100;S.charges=5;}],['Modo libre: volar y atravesar (tecla O)',()=>toggleFree(),S.free],['Linterna infinita',()=>S.infinite=!S.infinite,S.infinite],['Modo fantasma (no te agarran)',()=>S.ghost=!S.ghost,S.ghost],['Quitar gnomos',()=>deactivateAll()],['Gnomo gigante (easter egg)',()=>{S.forceGiant=true;}],['Gigante invertido',()=>{S.forceGiant=true;S.forceInv=true;}],['Tormenta',()=>{S.forceStorm=true;}],['El Pálido',()=>{PALE.done=false;S.forcePale=true;}],['Susto: coro',()=>{setTimeout(chorus,800);}],['Susto: el que te sigue',()=>{S.mp=Math.max(S.mp,7);S.sc.follow=false;S.forceFollow=true;}],['Susto: apagón (ve a una cabaña)',()=>{S.mp=Math.max(S.mp,2);S.sc.blackout=false;}],['Gnomo invertido delante',()=>{const g=POOL.find(p=>!p.active);if(g){const d=9;activate(g,S.x-Math.sin(S.yaw)*d,S.z-Math.cos(S.yaw)*d,true);}}]]);
+ mk('admMenu',[...MENU_SERES.map(([id,n,lg])=>{const st=MF[id];const lab=st===true?'SÍ':st===false?'NO':(id==='gnomo'?'siempre':(LOGROS.includes(id)?'por logro: sí':'por logro: no'));return [`${n} · ${lab}`,()=>{MF[id]=st==null?true:st===true?false:undefined;if(MF[id]===undefined)delete MF[id];}, st!=null];}),
+  ['Todos visibles',()=>{MENU_SERES.forEach(([id])=>MF[id]=true);}],['Ninguno',()=>{MENU_SERES.forEach(([id])=>MF[id]=false);}],['Según logros (real)',()=>{MENU_SERES.forEach(([id])=>delete MF[id]);}],
+  ['Desbloquear todos los logros',()=>{LOGROS=ACHS.map(a=>a[0]);LS.set('raices.logros',LOGROS);}]]);
+ mk('admFase',[['Real ('+FOUND.length+')',()=>{FAKE=null;},FAKE==null],...[0,1,2,3,4,5].map(n=>[['0 · lejos','1','2','3','4','5 · encima'][n],()=>{FAKE=n;},FAKE===n])]);
  mk('admFin',[['Real',()=>{FAKE=null;}],...[0,1,2,3,4,5].map(n=>[String(n),()=>{FAKE=n;},FAKE===n]),['Borrar logros',()=>{LOGROS=[];LS.set('raices.logros',LOGROS);}],['Borrar finales guardados',()=>{FOUND=[];LS.set('raices.finales',FOUND);if(FONDO==='setas'){FONDO='bosque';LS.set('raices.fondo',FONDO);}}]]);}
 $('admin').addEventListener('click',e=>{const a=e.target.dataset?.a;if(a==='close'){if(S.started)closeAdmin();else{ADM.open=false;$('admin').style.display='none';}}if(a==='title'){ADM.open=false;$('admin').style.display='none';openMenu(S.started?'pause':'title');}});
 
