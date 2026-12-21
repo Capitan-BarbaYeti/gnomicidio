@@ -911,7 +911,7 @@ const MG={};
  T.forEach((t,i)=>{q.setFromEuler(e.set(0,t.r,0));m.compose(v.set(t.x,0,t.z),q,sc.set(t.s,7*t.h*t.s,t.s));tI.setMatrixAt(i,m);c.setHSL(.07,.28,.13+mrr()*.09);tI.setColorAt(i,c);
   m.compose(v,q,sc.set(t.s*.9,t.h*t.s,t.s*.9));pI.setMatrixAt(i,m);c.setHSL(.22+mrr()*.11,.38,.09+mrr()*.07);pI.setColorAt(i,c);});
  tI.frustumCulled=pI.frustumCulled=false;MS.add(tI,pI);
- const bark=new THREE.MeshLambertMaterial({color:0x3a2c20});for(const[o,r]of[[-1.45,.42],[1.55,.5]]){const q2=along(4.9,o*.85),t=new THREE.Mesh(new THREE.CylinderGeometry(r*.85,r*1.1,16,8),bark);t.position.set(q2[0],8,q2[1]);MS.add(t);}
+ const bark=new THREE.MeshLambertMaterial({color:0x3a2c20});for(const[o,r]of[]){const q2=along(4.9,o*.85),t=new THREE.Mesh(new THREE.CylinderGeometry(r*.85,r*1.1,16,8),bark);t.position.set(q2[0],8,q2[1]);MS.add(t);}
  const bush=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),W,160);for(let i=0;i<160;i++){const x=-30+mrr()*60,z=-38+mrr()*42;const D=x*MDIR[0]+z*MDIR[1],o=x*MPERP[0]+z*MPERP[1],sz=.35+mrr()*.6;
   const keep=D>2&&D<30&&Math.abs(o)<1.6;q.setFromEuler(e.set(0,mrr()*6,0));m.compose(v.set(x,sz*.25,z),q,sc.set(keep?.001:sz*1.4,sz*.7,keep?.001:sz*1.3));bush.setMatrixAt(i,m);c.setHSL(.25,.4,.08+mrr()*.06);bush.setColorAt(i,c);}
  MS.add(bush);
@@ -919,7 +919,8 @@ const MG={};
  /* seres del menú que se desbloquean con logros */
  {const mk=g=>{const m=new THREE.Mesh(g,gnomeMat);m.visible=false;MS.add(m);return m;};
   MG.ex={inv:mk(GEOS_INV[5]),green:mk(buildGnome(POSES[0],{...COL,hat:0x2aa83a})),giant:mk(GEOS[0]),giantInv:mk(GEOS_INV[0]),pale:mk(PALE.parts.body)};
-  MG.ex.giant.scale.setScalar(9);MG.ex.giantInv.scale.setScalar(9);{const gm=new THREE.MeshLambertMaterial({vertexColors:true,fog:false,color:0x9a9a9a,emissive:0x060608});MG.ex.giant.material=gm;MG.ex.giantInv.material=gm;}MG.ex.paleHead=paleHeadMesh(MG.ex.pale);}
+  for(const k of['giant','giantInv']){const m=MG.ex[k];MS.remove(m);const pv=new THREE.Group();pv.visible=false;MS.add(pv);m.scale.setScalar(7);m.visible=true;
+   m.geometry.computeBoundingBox();const top=m.geometry.boundingBox.max.y;m.position.set(0,-(top-.34)*7,0);pv.add(m);MG.ex[k]=pv;}MG.ex.paleHead=paleHeadMesh(MG.ex.pale);}
  MG.mush=new THREE.Group();MS.add(MG.mush);const stemM=LM(0x8a90a8),capM=LM(0x1d3f8a),spM=LM(0x8fb4f0);
  for(const[D,o,r,h]of[[16,-6,3,7],[20,5,4,9],[13,8,2.4,5.5],[24,-2,5,11],[11,-9,2,5],[27,9,4.5,10]]){const q2=along(D,o),hg=new THREE.Group();hg.position.set(q2[0],0,q2[1]);MG.mush.add(hg);
   const st=new THREE.Mesh(new THREE.CylinderGeometry(r*.35,r*.45,h,10),stemM);st.position.y=h/2;hg.add(st);const cp=new THREE.Mesh(new THREE.SphereGeometry(r,14,8,0,6.28,0,Math.PI/2),capM);cp.scale.y=.6;cp.position.y=h;hg.add(cp);
@@ -936,8 +937,9 @@ function menuExtras(c,t){const E=MG.ex;if(!E)return;const has=id=>MF[id]!=null?M
  put(E.green,'capturado',[24,18.5,14,10.5,7.4,7][k],[-2.8,-2.6,-2.4,-2.2,-2.1,-3.3][k]);
  put(E.pale,'visita',[26,20,15.5,11.5,8.4,7.6][k],[.9,.8,.7,.6,.5,.2][k]);
  if(E.pale.visible){E.paleHead.rotation.set(.12,Math.sin(t*.35)*.25,.75);}
- for(const[m,id,o]of[[E.giant,'enorme',-2.6],[E.giantInv,'shiny3',2.6]]){m.visible=has(id);if(!m.visible)continue;const q=along(24,o),rise=[-7.6,-6.6,-5.6,-4.6,-3.6,-2.6][k];
-  m.position.set(q[0],rise+Math.sin(t*.4+o)*.15,q[1]);m.rotation.set(.12,Math.atan2(-q[0],-q[1])+(o<0?.25:-.25),o<0?.06:-.06);}}
+ for(const[m,id,o]of[[E.giant,'enorme',-1],[E.giantInv,'shiny3',1]]){m.visible=has(id);if(!m.visible)continue;
+  const D=[12,11.5,11,10.5,10,9.5][k],q=along(D,o*[5.2,4.9,4.6,4.3,4,3.8][k]),hy=[9.6,8.6,7.7,6.9,6.2,5.6][k];
+  m.position.set(q[0],hy+Math.sin(t*.35+o)*.12,q[1]);m.rotation.order='YXZ';m.rotation.set(.55+k*.04,Math.atan2(-q[0],-q[1]),-o*(.35+Math.sin(t*.25+o)*.04));}}
 function menuPlace(c){const L=c<5?[[[20,15,11,7.5,4.4][c],0]]:[[4.4,0],[5.4,1.9],[5.8,-1.8],[8.5,1],[9.6,-1.5],[13,.4]];
  MG.gn.forEach((m,i)=>{const p=L[i];m.visible=!!p&&MF.gnomo!==false;if(!m.visible)return;const q=along(p[0],p[1]);m.position.set(q[0],0,q[1]);m.rotation.y=Math.atan2(-q[0],-q[1]);m.geometry=GEOS[c<5?0:[0,3,1,5,6,4][i]];});}
 const CS=new THREE.Scene();CS.background=new THREE.Color(0);const cCam=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.05,20);cCam.position.set(0,.5,3.3);cCam.lookAt(0,.45,0);
