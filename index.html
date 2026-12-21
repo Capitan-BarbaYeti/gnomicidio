@@ -261,7 +261,7 @@ const MODS={
  sepia:{d:'Recuerdo antiguo: solo cambia el aspecto.'},
  nocturna:{torch:false,d:'Ves en la oscuridad, pero no tienes linterna: solo te protegen las luces del mapa y el fogonazo.'},
  invertido:{shiny:5,ginv:4,d:'Los gnomos shiny salen 5 veces más, y el gigante de gorro azul también es más frecuente.'},
- ojopez:{fov:18,giant:3,giantDark:true,d:'Ves mucho más a los lados, pero el gigante aparece el triple y, cuando sale, se apagan tu linterna y todas las luces del mapa hasta que lo encuentres y lo mires. Mientras tanto los gnomos siguen moviéndose.'},
+ ojopez:{fov:18,giant:3,giantDark:true,d:'Ves mucho más a los lados, pero el gigante (que apaga todas las luces hasta que lo miras) aparece el triple.'},
  arcoiris:{shiny:12,ginv:8,cnt:1.2,d:'Lluvia de shinys (12 veces más), pero hay un 20% más de gnomos.'},
  palido:{pale:6,paleT:15,d:'El Pálido aparece desde el principio y mucho más a menudo.'},
  sangre:{grab:4,noEsc:true,d:'Una sola agarrada te mata: no puedes soltarte pulsando E.'},
@@ -643,7 +643,7 @@ function skyClear(sp){let n=0;near(S.x,S.z,o=>{if(o.h>0&&(o.x-S.x)**2+(o.z-S.z)*
  for(let t=1;t<16;t+=.75){const x=S.x+ca*t,z=S.z+sa*t,yh=1.55+el*t;let hit=false;near(x,z,o=>{if(o.h>yh&&(o.x-x)**2+(o.z-z)**2<3.2)hit=true;});if(hit)return false;}
  return true;}
 function startGiant(sp){const{x,z,top}=sp;
- Object.assign(GIANT,{active:true,t:0,gaze:0,need:R(1,3),duck:-1,next:.3,x,z,top,dark:!!MOD().giantDark});if(GIANT.dark){say('Se ha ido la luz... búscalo y míralo',3);if(AC){tone(120,30,.9,.35,'sawtooth');nz(.4,.3,'lowpass',300);}}GIANT.inv=S.forceInv||Math.random()<.12*MOD().ginv;S.forceInv=false;GIANT.set=GIANT.inv?GEOS_INV:GEOS;const m=GIANT.mesh;m.geometry=GIANT.set[Math.random()<.5?4:3];m.scale.setScalar(top/.95);m.position.set(x,-top*.15,z);m.rotation.y=Math.atan2(S.x-x,S.z-z);m.visible=true;}
+ Object.assign(GIANT,{active:true,t:0,gaze:0,need:R(1,3),duck:-1,next:.3,x,z,top,dark:true});if(GIANT.dark){say('Se ha ido la luz... búscalo y míralo',3);if(AC){tone(120,30,.9,.35,'sawtooth');nz(.4,.3,'lowpass',300);}}GIANT.inv=S.forceInv||Math.random()<.12*MOD().ginv;S.forceInv=false;GIANT.set=GIANT.inv?GEOS_INV:GEOS;const m=GIANT.mesh;m.geometry=GIANT.set[Math.random()<.5?4:3];m.scale.setScalar(top/.95);m.position.set(x,-top*.15,z);m.rotation.y=Math.atan2(S.x-x,S.z-z);m.visible=true;}
 function endGiant(){GIANT.dark=false;GIANT.active=false;GIANT.mesh.visible=false;GIANT.lastT=S.time;}
 function giantSound(kind){if(!AC)return;const t=AC.currentTime,pan=AC.createPanner();pan.panningModel='HRTF';pan.distanceModel='inverse';pan.refDistance=260;pan.rolloffFactor=.3;setP(pan,GIANT.x,2,GIANT.z);
  const out=AC.createGain();out.gain.value=1;out.connect(pan);pan.connect(busFX);const snd=AC.createGain();snd.gain.value=.5;out.connect(snd);snd.connect(VERB);
