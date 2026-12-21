@@ -265,7 +265,7 @@ const MODS={
  arcoiris:{shiny:12,ginv:8,cnt:1.2,d:'Lluvia de shinys (12 veces más), pero hay un 20% más de gnomos.'},
  palido:{pale:6,paleT:15,d:'El Pálido aparece desde el principio y mucho más a menudo.'},
  sangre:{grab:4,noEsc:true,d:'Una sola agarrada te mata: no puedes soltarte pulsando E.'},
- pesadilla:{giantDark:true,alive:true,spd:1.5,cnt:1.45,torch:false,flash:2,grab:4,noEsc:true,pale:6,paleT:15,giant:3,heart:true,rec:true,fov:10,d:'Todo a la vez: sin linterna (visión nocturna), 4 fogonazos con recarga doble como única defensa, latido que te avisa, gnomos un 50% más rápidos y un 45% más numerosos que andan aunque los mires (solo la luz y el fogonazo los paran), una agarrada mata, El Pálido desde el principio y el gigante el triple, que al salir apaga todas las luces del mapa hasta que lo mires. Lo más difícil del juego.'}};
+ pesadilla:{giantDark:true,alive:true,spd:1.5,cnt:1.45,torch:false,flash:2,grab:4,noEsc:true,pale:6,paleT:15,giant:3,heart:true,rec:true,fov:10,d:'Todo a la vez: sin linterna (visión nocturna), 4 fogonazos con recarga doble como única defensa, latido que te avisa, gnomos un 50% más rápidos y un 45% más numerosos (sin linterna, solo el fogonazo y las luces del mapa los paran), una agarrada mata, El Pálido desde el principio y el gigante el triple, que al salir apaga todas las luces del mapa hasta que lo mires. Lo más difícil del juego.'}};
 let _MC=null,_MCk='';function MOD(){if(S.dlc||S.speed||OPTS.fxon===false)return MOD0;const k=FONDO;if(k!==_MCk){_MCk=k;const m=MODS[k];_MC=m?Object.assign({},MOD0,m):MOD0;}return _MC;}
 let WALKG=null,WALKG_INV=null;function walkG(inv){if(!WALKG){const W=(C,lL,lR,aL,aR)=>buildGnome({legL:lL,legR:lR,lean:[.16,0,0],armL:[aL,.12,0],armR:[aR,.12,0],head:[-.12,0,0]},C);const F=C=>[W(C,[-.55,.15],[.45,.35],.55,-.55),W(C,[-.05,.7],[.1,0],.1,-.1),W(C,[.45,.35],[-.55,.15],-.55,.55),W(C,[.1,0],[-.05,.7],-.1,.1)];WALKG=F(COL);WALKG_INV=F(COL_INV);}return inv?WALKG_INV:WALKG;}
 let STARS=LS.get('raices.stars',[]);
@@ -1248,7 +1248,7 @@ function update(dt){
   if(ng){if(!inView){const ux=g.x-ng.cx,uz=g.z-ng.cz,ul=Math.hypot(ux,uz)||1,nd=Math.min(ng.noGo+.4,ul+5*dt);moveG(g,ng.cx+ux/ul*nd,ng.cz+uz/ul*nd);face(g);}continue;}
   const frozen=T<g.frozenUntil;
   const tx=S.x+Math.cos(g.ang)*.75,tz=S.z+Math.sin(g.ang)*.75,tdx=tx-g.x,tdz=tz-g.z,td=Math.hypot(tdx,tdz);
-  const MA=MOD().alive;
+  const MA=true;
   if((!inView||(MA&&!lit))&&!frozen&&td>.15&&!S.caught){
    /* fuera de la vista se mueven libremente (en Pesadilla, también a la vista si no les da la luz) */
    const sp=(d>18?3.6:2.3)*dt*MOD().spd*(inView?.6:1),mv=Math.min(sp,td),nx=g.x+tdx/td*mv,nz2=g.z+tdz/td*mv;
