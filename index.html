@@ -265,13 +265,13 @@ const MODS={
  ojopez:{fov:18,giant:3,giantDark:true,d:'Ves mucho más a los lados, pero el gigante (que apaga todas las luces hasta que lo miras) aparece el triple.'},
  arcoiris:{shiny:12,ginv:8,cnt:1.2,d:'Lluvia de shinys (12 veces más), pero hay un 20% más de gnomos.'},
  palido:{pale:6,paleT:15,d:'El Pálido aparece desde el principio y mucho más a menudo.'},
- amanecer:{spd:1.1,d:'Primeras luces: la noche está menos cerrada y ves más lejos, pero los gnomos van un 10% más rápidos.'},
+ amanecer:{spd:1.45,smoke:true,d:'Amanecer: ves casi como de día, pero los gnomos van un 45% más rápidos y solo puedes correr fumando. Recoge cajas de Gnolboro por el bosque y pulsa F para fumarte un cigarro: 25 segundos corriendo sin cansarte.'},
  sangre:{grab:4,noEsc:true,d:'Una sola agarrada te mata: no puedes soltarte pulsando E.'},
  pesadilla:{giantDark:true,alive:true,spd:1.5,cnt:1.45,torch:false,flash:2,grab:4,noEsc:true,pale:6,paleT:15,giant:3,heart:true,rec:true,fov:10,d:'Todo a la vez: sin linterna (visión nocturna), 4 fogonazos con recarga doble como única defensa, latido que te avisa, gnomos un 50% más rápidos y un 45% más numerosos (sin linterna, solo el fogonazo y las luces del mapa los paran), una agarrada mata, El Pálido desde el principio y el gigante el triple, que al salir apaga todas las luces del mapa hasta que lo mires. Lo más difícil del juego.'}};
 let _MC=null,_MCk='';function MOD(){if(S.dlc||S.speed||OPTS.fxon===false)return MOD0;const k=FONDO;if(k!==_MCk){_MCk=k;const m=MODS[k];_MC=m?Object.assign({},MOD0,m):MOD0;}return _MC;}
 let WALKG=null,WALKG_INV=null;function walkG(inv){if(!WALKG){const W=(C,lL,lR,aL,aR)=>buildGnome({legL:lL,legR:lR,lean:[.16,0,0],armL:[aL,.12,0],armR:[aR,.12,0],head:[-.12,0,0]},C);const F=C=>[W(C,[-.55,.15],[.45,.35],.55,-.55),W(C,[-.05,.7],[.1,0],.1,-.1),W(C,[.45,.35],[-.55,.15],-.55,.55),W(C,[.1,0],[-.05,.7],-.1,.1)];WALKG=F(COL);WALKG_INV=F(COL_INV);}return inv?WALKG_INV:WALKG;}
 let STARS=LS.get('raices.stars',[]);
-const GAMEF={amanecer:{fog:0x2a1c18,fd:.8,hemi:0x8a6050,hi:.45,ta:.18,tc:[1,.7,.5],fx:0},pesadilla:{fog:0x000300,fd:1.1,hemi:0x3a5a3a,hi:.3,ta:0,tc:[.3,1,.4],fx:13},bosque:{fd:1,ta:0,tc:[.35,.55,1]},niebla:{fog:0x10161a,fd:1.55,hemi:0x6a7a86,hi:.34,ta:.16,tc:[.78,.84,.9]},luna:{fog:0x080101,fd:1,hemi:0x6a1a14,hi:.26,moonC:0xd03a22,mi:.3,ta:.32,tc:[1,.32,.26]},setas:{fog:0x020818,fd:.85,hemi:0x2a4a9a,hi:.3,ta:.6,tc:[.35,.55,1]},gorro:{fog:0x080101,fd:1,hemi:0x5a1a18,hi:0.28,ta:0.3,tc:[1, 0.28, 0.22],fx:6},vhs:{fog:0x020304,fd:1,hemi:0x4a5a66,hi:0.3,ta:0.12,tc:[0.8, 0.9, 1],fx:11},pilas:{fd:1.1,ta:0,tc:[0.35, 0.55, 1],fx:5},fogonazo:{fog:0x000000,fd:1,hemi:0x555555,hi:0.3,ta:0,tc:[1, 1, 1],fx:7},sepia:{fog:0x0a0804,fd:1,hemi:0x6a5a3a,hi:0.3,ta:0,tc:[1, 0.9, 0.7],fx:4},nocturna:{fog:0x000400,fd:0.85,hemi:0x3a6a3a,hi:0.32,ta:0,tc:[0.3, 1, 0.4],fx:3},invertido:{fog:0x010100,fd:1,hemi:0x66543a,hi:0.24,ta:0,tc:[1, 0.55, 0.35],fx:1},ojopez:{fd:1,ta:0,tc:[0.35, 0.55, 1],fx:8},arcoiris:{fog:0x030104,fd:0.95,hemi:0x6a3a8a,hi:0.3,ta:0,tc:[1, 0.5, 1],fx:9},palido:{fog:0x16181a,fd:1.35,hemi:0x8a9098,hi:0.4,ta:0.1,tc:[0.9, 0.95, 1],fx:10},sangre:{fog:0x0a0000,fd:1,hemi:0x5a0a0a,hi:0.3,ta:0.55,tc:[1, 0.1, 0.08],fx:12}};
+const GAMEF={amanecer:{fog:0x5a4a48,fd:.32,hemi:0xe0b898,hi:1.05,ta:.12,tc:[1,.78,.6],fx:0},pesadilla:{fog:0x000300,fd:1.1,hemi:0x3a5a3a,hi:.3,ta:0,tc:[.3,1,.4],fx:13},bosque:{fd:1,ta:0,tc:[.35,.55,1]},niebla:{fog:0x10161a,fd:1.55,hemi:0x6a7a86,hi:.34,ta:.16,tc:[.78,.84,.9]},luna:{fog:0x080101,fd:1,hemi:0x6a1a14,hi:.26,moonC:0xd03a22,mi:.3,ta:.32,tc:[1,.32,.26]},setas:{fog:0x020818,fd:.85,hemi:0x2a4a9a,hi:.3,ta:.6,tc:[.35,.55,1]},gorro:{fog:0x080101,fd:1,hemi:0x5a1a18,hi:0.28,ta:0.3,tc:[1, 0.28, 0.22],fx:6},vhs:{fog:0x020304,fd:1,hemi:0x4a5a66,hi:0.3,ta:0.12,tc:[0.8, 0.9, 1],fx:11},pilas:{fd:1.1,ta:0,tc:[0.35, 0.55, 1],fx:5},fogonazo:{fog:0x000000,fd:1,hemi:0x555555,hi:0.3,ta:0,tc:[1, 1, 1],fx:7},sepia:{fog:0x0a0804,fd:1,hemi:0x6a5a3a,hi:0.3,ta:0,tc:[1, 0.9, 0.7],fx:4},nocturna:{fog:0x000400,fd:0.85,hemi:0x3a6a3a,hi:0.32,ta:0,tc:[0.3, 1, 0.4],fx:3},invertido:{fog:0x010100,fd:1,hemi:0x66543a,hi:0.24,ta:0,tc:[1, 0.55, 0.35],fx:1},ojopez:{fd:1,ta:0,tc:[0.35, 0.55, 1],fx:8},arcoiris:{fog:0x030104,fd:0.95,hemi:0x6a3a8a,hi:0.3,ta:0,tc:[1, 0.5, 1],fx:9},palido:{fog:0x16181a,fd:1.35,hemi:0x8a9098,hi:0.4,ta:0.1,tc:[0.9, 0.95, 1],fx:10},sangre:{fog:0x0a0000,fd:1,hemi:0x5a0a0a,hi:0.3,ta:0.55,tc:[1, 0.1, 0.08],fx:12}};
 const gameF=()=>GAMEF[(typeof FONDO!=='undefined'&&FONDO)||'bosque']||GAMEF.bosque;
 const fogBase=()=>OPTS.day?.022:FOG_D*gameF().fd;
 function applyDay(){if(OPTS.day){scene.background.copy(SKY);scene.fog.color.copy(SKY);hemi.color.setHex(0xcfe0ff);hemi.groundColor.setHex(0x4a5638);hemi.intensity=1.55;moon.color.setHex(0xfff0d6);moon.intensity=1.7;}
@@ -948,7 +948,7 @@ const S={x:0,z:3,yaw:0,pitch:0,battery:100,charges:2,stamina:100,torchOn:true,gr
 const keys={};let msgT=0;
 function say(t,sec=3){const m=$('msg');m.textContent=t;m.style.opacity=1;msgT=sec;}
 function newGame(){
- if(typeof S!=='undefined'&&S){S.free=false;S.tw=null;}try{huntHide();}catch(e){}
+ if(typeof S!=='undefined'&&S){S.free=false;S.tw=null;S.packsOn=false;S.cigs=0;S.smokeT=0;try{packsReset();if(CIG.g)CIG.g.visible=false;}catch(e){}}try{huntHide();}catch(e){}
  try{$('thanks').style.display='none';}catch(e){}
  try{applyDay();}catch(e){}
  try{$('mapa').classList.remove('on');}catch(e){}
@@ -982,7 +982,7 @@ const FONDOS={
  arcoiris:{label:'Arcoíris',fog:0x030104,fd:0.065,hemi:0x6a3a8a,hi:0.32,key:0xff80ff,ki:24,tint:0,fx:9},
  palido:{label:'Pálido',fog:0x16181a,fd:0.1,hemi:0x9aa0a8,hi:0.55,key:0xe8eef4,ki:14,tint:0,fx:10},
  sangre:{label:'Sangre',fog:0x0c0000,fd:0.08,hemi:0x6a0a0a,hi:0.3,key:0xff2010,ki:30,tint:0.5,fx:12},
- amanecer:{label:'Amanecer',fog:0x6a4a3a,fd:.035,hemi:0xd8a080,hi:.7,key:0xffb070,ki:22,tint:.15,fx:0},
+ amanecer:{label:'Amanecer',fog:0x8a6a5a,fd:.022,hemi:0xe0b898,hi:1.1,key:0xffb070,ki:22,tint:.12,fx:0},
  pesadilla:{label:'Pesadilla',fog:0x000300,fd:.07,hemi:0x3a5a3a,hi:.32,key:0x80ff90,ki:24,tint:0,fx:13}};
 const MS=new THREE.Scene(),mCam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.05,70);MS.fog=new THREE.FogExp2(0,.075);MS.background=new THREE.Color(0);
 const mHemi=new THREE.HemisphereLight(0x3a4a66,0x0a0806,.24);MS.add(mHemi);
@@ -1139,6 +1139,7 @@ addEventListener('keydown',e=>{keys[e.code]=true;
  if(S.mode==='read'){if(e.code==='KeyE'||e.code==='Enter'||e.code==='Space')closeNote();return;}
  if(S.mode!=='play')return;
  if(e.code==='KeyO'){toggleFree();return;}
+ if(e.code==='KeyF'&&!S.dlc&&MOD().smoke&&(S.cigs||0)>0&&(S.smokeT||0)<=0&&S.mode==='play'){S.cigs--;S.smokeT=25;S.smokeLit=0;nz(.06,.25,'highpass',3000);nz(.5,.18,'bandpass',600,.12);say('Te enciendes un Gnolboro. A correr.',2);return;}
  if(e.code==='KeyF'){if(!S.dlc&&MOD().torch===false){say('Sin linterna con la visión nocturna',1.5);S.torchOn=false;}else S.torchOn=!S.torchOn;SND.click();}
  if(e.code==='KeyQ'){if(S.dlc==='ruin')ruinFlash();else if(S.dlc==='arena')arenaFlash();else if(!S.dlc)doFlash();}
  if(e.code==='KeyM'&&!S.dlc&&S.mode==='play'){$('mapa').classList.toggle('on');SND.click();}
@@ -1263,7 +1264,7 @@ function update(dt){
    const px=S.x,pz=S.z;S.x+=S.vel.x*dt;S.z+=S.vel.z*dt;collide();const ax=(S.x-px)/dt,az=(S.z-pz)/dt;if(Math.hypot(ax,az)<vm*.7){S.vel.x=ax;S.vel.z=az;}}
   if(S.spin){S.spin.t+=dt;if(S.spin.t>=.34)S.spin=null;}}
  const mom=S.speed&&(S.air||Math.hypot(S.vel.x,S.vel.z)>.05);
- if(moving&&!S.slide&&!mom){const l=Math.hypot(mx,mz);mx/=l;mz/=l;sprint=(keys.ShiftLeft||keys.ShiftRight)&&S.stamina>3;let sp=sprint?5.2:3.0;sp/=1+S.grabbers*.9;
+ if(moving&&!S.slide&&!mom){const l=Math.hypot(mx,mz);mx/=l;mz/=l;sprint=(keys.ShiftLeft||keys.ShiftRight)&&S.stamina>3&&(!MOD().smoke||(S.smokeT||0)>0);let sp=sprint?5.2:3.0;sp/=1+S.grabbers*.9;
   const fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw),rx=Math.cos(S.yaw),rz=-Math.sin(S.yaw);S.x+=(fx*mz+rx*mx)*sp*dt;S.z+=(fz*mz+rz*mx)*sp*dt;collide();
   S.bob+=dt*(sprint?11:7.5);S.stepAcc+=sp*dt;if(S.stepAcc>(sprint?1.1:.8)){S.stepAcc=0;SND.step(sprint);if(S.fol&&S.fol.phase===0)followStep();}}
  S.stamina=Math.max(0,Math.min(100,S.stamina+(sprint&&!S.speed?-22:13)*dt));
@@ -1369,7 +1370,20 @@ function respawn(){releaseAll(false);S.vel={x:0,z:0};S.y=0;S.vy=0;S.air=false;S.
 const CINE={n:0,t:0,dur:0,admin:false,f:{}};
 const camLocal=new THREE.Vector3();
 function camRig(lx,ly,lz){camLocal.set(lx,ly,lz);VANG.localToWorld(camLocal);camera.position.copy(camLocal);}
-function modTick(dt,near){towerTick(dt);const M=MOD();if(M.torch===false)S.torchOn=false;
+const PACKS=[];
+function packsReset(){for(const p of PACKS)scene.remove(p.m);PACKS.length=0;}
+function packsSpawn(){packsReset();cigBuild();const src=TWR.pack;let n=0;for(let k=0;k<4000&&n<28;k++){const x=R(-HALF+8,HALF-8),z=R(-HALF+8,HALF-8);if(Math.hypot(x,z)<12||!freeAt(x,z,.8)||PACKS.some(p=>Math.hypot(p.x-x,p.z-z)<18))continue;
+  const m=src.clone();m.scale.setScalar(2.4);m.position.set(x,.2,z);scene.add(m);const gl=new THREE.PointLight(0xffd080,.8,3.5,1.6);gl.position.y=.25;m.add(gl);PACKS.push({x,z,m,on:true});n++;}}
+function modTick(dt,near){towerTick(dt);const M=MOD();
+ if(M.smoke&&S.mode==='play'){if(!S.packsOn){S.packsOn=true;S.cigs=S.cigs||0;packsSpawn();}
+  for(const p of PACKS){if(!p.on)continue;p.m.rotation.y+=dt*1.5;p.m.position.y=.2+Math.sin(S.time*2+p.x)*.05;if(Math.hypot(S.x-p.x,S.z-p.z)<1.3){p.on=false;p.m.visible=false;S.cigs++;SND.pick();say(`Caja de Gnolboro (${S.cigs}). Pulsa F para fumar.`,2.2);}}
+  if((S.smokeT||0)>0){S.smokeT-=dt;S.stamina=100;cigBuild();CIG.g.visible=true;const off=new THREE.Vector3(.15,-.19,-.27);CIG.g.position.copy(camera.localToWorld(off));CIG.g.quaternion.copy(camera.quaternion);CIG.g.rotateY(.75);CIG.g.rotateX(-.25);CIG.g.rotateZ(.3);
+   const gw=.45+.12*Math.sin(S.time*6);CIG.tipM.color.setRGB(.35+gw*.65,.1+gw*.35,.04);CIG.light.intensity=gw*.5;S.smkT=(S.smkT||0)-dt;if(S.smkT<=0){S.smkT=.08;const q=CIG.smk.find(o=>o.t<0);if(q){q.t=0;CIG.tip.getWorldPosition(q.m.position);q.m.visible=true;}}
+   if(S.smokeT<=0){CIG.g.visible=false;say('Se acabó el cigarro.',1.5);}}
+  for(const q of (CIG.smk||[])){if(q.t<0)continue;q.t+=dt;q.m.position.y+=dt*.12;q.m.scale.setScalar(1+q.t*2.2);q.m.material.opacity=.18*(1-q.t/2.2);if(q.t>2.2){q.t=-1;q.m.visible=false;}}
+  let h=$('smk');if(!h){h=document.createElement('div');h.id='smk';h.style.cssText="position:fixed;left:3vmin;top:12vmin;z-index:4;font:1.8vmin 'Press Start 2P',monospace;color:#ffd080;text-shadow:0 0 4px #000;pointer-events:none";document.body.appendChild(h);}
+  h.style.display='block';h.innerHTML=`Gnolboro: ${S.cigs}`+((S.smokeT||0)>0?`<br>Fumando ${Math.ceil(S.smokeT)} s`:'');}
+ else{const h=$('smk');if(h)h.style.display='none';if(S.packsOn){S.packsOn=false;packsReset();}if(CIG.g&&CINE.n!==6)CIG.g.visible=false;}if(M.torch===false)S.torchOn=false;
  if(M.heart){S.hbT=(S.hbT||0)-dt;if(S.hbT<=0){const k=Math.max(0,Math.min(1,(near-2)/22));S.hbT=lerp(.32,1.35,k);const v=lerp(.5,.12,k);if(AC){tone(58,38,.11,v,'sine');tone(52,34,.1,v*.7,'sine',.16);}}}
  let r=$('rec');if(M.rec&&S.mode==='play'){if(!r){r=document.createElement('div');r.id='rec';r.style.cssText="position:fixed;left:3vmin;top:12vmin;z-index:4;font:2.2vmin 'Press Start 2P',monospace;color:#fff;text-shadow:0 0 4px #000;pointer-events:none";document.body.appendChild(r);}
   const t=S.playT||0,hh=String(Math.floor(t/3600)).padStart(2,'0'),mm=String(Math.floor(t/60)%60).padStart(2,'0'),ss=String(Math.floor(t)%60).padStart(2,'0'),ff=String(Math.floor(t*30)%30).padStart(2,'0');
