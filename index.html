@@ -178,7 +178,7 @@ const ACHS=[
  ['shiny3','¡¡¡SHINY!!!','Viste al gnomo gigante de colores invertidos.','Si el bosque tiembla, fíjate bien en sus colores.'],
  ['visita','Visita inesperada','Te cruzaste con el Pálido.','Algo largo y pálido aparece cuando parpadeas.'],
  ['cena','Convertido en cena','El Pálido te atrapó.','Nunca le des la espalda.'],
- ['gnomicidio','GNOMICIDIO','Quemaste el bosque entero desde lo alto de la seta.','Arriba del todo, a oscuras, con un cigarro en la mano...'],
+ ['gnomicidio','GNOMICIDIO','Quemaste el bosque entero desde lo alto de la seta.','Sube con todo lo que encontraste, incluida la gasolina de la furgoneta... y a oscuras.'],
  ['gnolboro','Un respiro','Te fumaste un Gnolboro en lo alto de la seta gigante.','En una esquina del bosque hay una seta que no es como las demás.']];
 let LOGROS=LS.get('raices.logros',[]);if(!Array.isArray(LOGROS))LOGROS=[];
 const toastQ=[];let toastBusy=false;
@@ -1214,7 +1214,7 @@ function interactions(){
  if(!S.thrown){const dm=d2(MCH.lx,MCH.lz);
   if(S.mp===10&&!S.assembled&&dm<3.5)c.push([dm,'Montar las piezas en la máquina',()=>{S.assembled=true;S.mp=0;MCH.slots.forEach(s=>s.visible=true);saveGame();SND.pick();say('La máquina está lista. Solo falta bajar la palanca.',4);}]);
   if(S.assembled&&dm<2.6)c.push([dm,'Bajar la palanca',()=>startEnding(1)]);
-  if(S.tw&&S.tw.roof&&d2(TWR.box.x,TWR.box.z)<1.6)c.push([0,'Coger el paquete de Gnolboro',()=>startEnding(torchLit()?6:7)]);
+  if(S.tw&&S.tw.roof&&d2(TWR.box.x,TWR.box.z)<1.6)c.push([0,'Coger el paquete de Gnolboro',()=>startEnding(!torchLit()&&S.mp===10&&S.cp3===3&&!S.assembled&&!S.thrown?7:6)]);
   if(MCH.hat.visible&&d2(MCH.hat.position.x,MCH.hat.position.z)<1.8)c.push([0,'Ponerte el gorro',()=>{if(S.torchOn&&S.battery>0){say('Con la luz encendida, no.',2.5);return;}startEnding(3);}]);
   {const tx=VANG.position.x-3.75,tz=VANG.position.z,dt2=d2(tx,tz);if(dt2<2.2&&S.starting<0)c.push([dt2+.5,S.trunkOpen?'Cerrar el maletero':'Abrir el maletero',()=>{S.trunkOpen=!S.trunkOpen;nz(.5,.18,'bandpass',S.trunkOpen?600:420,0,2);tone(S.trunkOpen?180:140,S.trunkOpen?120:90,.35,.12,'sawtooth');}]);
    const rx=VANG.position.x-2.75,rz=VANG.position.z+.25;if(S.trunkOpen&&CAB.receipt.visible&&d2(rx,rz)<2.6)c.push([d2(rx,rz)-.3,'Leer el recibo',()=>{CAB.receipt.visible=false;$('noteTxt').innerHTML='<b>SUPERMERCADO EL ROBLE</b><br>1 × gnomo de jardín (oferta 2×1) ...... 12,95 €<br>1 × gnomo de jardín (regalo) ............ 0,00 €<br>1 × linterna .......................... 8,50 €<br>4 × pilas ............................. 3,20 €<br>TOTAL ................................ 24,65 €<br><i>No se admiten devoluciones de gnomos.</i><br><br>Escrito a boli por detrás: «Solo compré uno. ¿Por qué hay dos? Y no dejes el maletero abierto de noche.»';$('note').style.display='grid';S.mode='read';SND.click();}]);}
@@ -1460,7 +1460,7 @@ function endCine(){
  if(hum)hum.gain.setTargetAtTime(0,AC.currentTime,.3);if(eng)eng.gain.setTargetAtTime(0,AC.currentTime,.3);
  const n=CINE.n;let first=false;if(!CINE.admin&&n<6)ach('fin'+n);if(!CINE.admin)clearSave();if(!CINE.admin&&n<6&&!FOUND.includes(n)){FOUND.push(n);FOUND.sort();LS.set('raices.finales',FOUND);first=true;}
  if(n===5&&first){FONDO='setas';LS.set('raices.fondo',FONDO);}
- if(n===7){fireOff();scene.fog.density=FOG_D;const f=CINE.f;[...(f.gn||[]).map(g=>g.m),f.pale,f.gi,...(f.rocks||[]).map(r=>r.m)].forEach(m=>{if(m)scene.remove(m);});if(CIG.g)CIG.g.visible=false;
+ if(n===7){fireOff();scene.fog.density=FOG_D;const f=CINE.f;[...(f.gn||[]).map(g=>g.m),f.pale,f.gi,f.can,...(f.parts||[]),...(f.rocks||[]).map(r=>r.m)].forEach(m=>{if(m)scene.remove(m);});if(CIG.g)CIG.g.visible=false;
   if(!CINE.admin){ach('gnomicidio');showCard(`<b>FINAL SUPER SECRETO</b><span>GNOMICIDIO</span>`+statsHTML(false));return;}S.mode='card';$('big').innerHTML=`<b>FINAL SUPER SECRETO</b><span>GNOMICIDIO</span>`;$('big').style.opacity=1;return;}
  if(n===6){if(CINE.f.sun)CINE.f.sun.visible=false;if(CIG.g){CIG.g.visible=false;CIG.smk.forEach(q=>{q.t=-1;q.m.visible=false;});CIG.puff.forEach(q=>{q.t=-1;q.m.visible=false;});}if(!CINE.admin){ach('gnolboro');showCard(`<b>FINAL SECRETO</b><span>Un respiro</span>`+statsHTML(false));return;}S.mode='card';$('big').innerHTML=`<b>FINAL SECRETO</b><span>Un respiro</span>`;$('big').style.opacity=1;return;}
  if(!CINE.admin){showCard(`<b>FINAL ${n} DE 5</b><span>${ENDNAMES[n-1]}</span>`+statsHTML(false));return;}
@@ -1494,8 +1494,14 @@ function cigBuild(){if(CIG.g)return;const g=new THREE.Group();const paper=new TH
  scene.add(g);CIG.g=g;CIG.tip=tip;}
 const CINES={
  7:{init(){cigBuild();fireBuild();fireOff();CIG.g.visible=true;const T=TWR,f=CINE.f;S.tw=null;
-   f.p=new THREE.Vector3(T.x+Math.cos(T.a0)*8.6,T.H+5.85*Math.sqrt(1-(8.6/13)**2)+1.45,T.z+Math.sin(T.a0)*8.6);f.bg0=scene.background.clone();f.h0=hemi.intensity;f.m0=moon.intensity;
-   const ix=T.x+Math.cos(T.a0)*14,iz=T.z+Math.sin(T.a0)*14;f.ig=[ix,iz];
+   f.p=new THREE.Vector3(T.x+Math.cos(T.a0)*8.6,T.H+5.85*Math.sqrt(1-(8.6/13)**2)+1.45,T.z+Math.sin(T.a0)*8.6);f.bg0=scene.background.clone();
+   const capY=d=>T.H+5.85*Math.sqrt(Math.max(0,1-(d/13)**2));const ca0=Math.cos(T.a0),sa0=Math.sin(T.a0);
+   // bidón de gasolina justo delante, al borde del sombrero
+   f.can=new THREE.Group();const cb=new THREE.Mesh(new THREE.BoxGeometry(.34,.46,.2),LM(0xa81c12));cb.position.y=.23;f.can.add(cb);const ch=new THREE.Mesh(new THREE.BoxGeometry(.12,.06,.04),LM(0x2a2a2a));ch.position.set(-.05,.49,0);f.can.add(ch);const cn=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.09,8),LM(0xd8c040));cn.position.set(.11,.5,0);f.can.add(cn);
+   const cd=9.9;f.can.position.set(T.x+ca0*cd+sa0*.35,capY(cd)-.02,T.z+sa0*cd-ca0*.35);f.can.rotation.y=-T.a0;f.can.rotation.x=0;scene.add(f.can);f.canV=new THREE.Vector3();
+   // las piezas que llevas, amontonadas a tu lado
+   f.parts=[];for(let i=0;i<13;i++){const m=new THREE.Mesh(i<10?(i%3?new THREE.BoxGeometry(.18,.12,.14):new THREE.TorusGeometry(.09,.035,6,10)):new THREE.CylinderGeometry(.1,.1,.08,10),LM(i<10?[0x6a6a72,0x8a6a3a,0x4a5a6a][i%3]:0x2a2a2a));const d2=8.2+Math.cos(i*1.9)*.35,lat=-.9+Math.sin(i*2.7)*.35;m.position.set(T.x+ca0*d2+sa0*lat,capY(d2)+.06+(i%4)*.07,T.z+sa0*d2-ca0*lat);m.rotation.set(i,i*2,0);scene.add(m);f.parts.push(m);}f.h0=hemi.intensity;f.m0=moon.intensity;
+   const ix=T.x+Math.cos(T.a0)*14.5,iz=T.z+Math.sin(T.a0)*14.5;f.ig=[ix,iz];
    const c=[];for(const t of TREEL){const dx=t.x-ix,dz=t.z-iz,d=Math.hypot(dx,dz);if(d>190)continue;const dot=(dx*Math.cos(T.a0)+dz*Math.sin(T.a0))/Math.max(1,d);if(dot<-.2&&d>30)continue;c.push([d,t]);}c.sort((a,b)=>a[0]-b[0]);
    f.trees=[];const step=Math.max(1,Math.floor(c.length/240));for(let i=0;i<c.length&&f.trees.length<240;i+=step)f.trees.push({d:c[i][0],x:c[i][1].x,z:c[i][1].z,h:c[i][1].h*c[i][1].s,lit:false});
    // gnomos corriendo por el pasillo, El Pálido y las rocas
@@ -1507,9 +1513,9 @@ const CINES={
   up(t,dt){const f=CINE.f,T=TWR,p=f.p;
    // mirada: delante → abajo (cae el cigarro) → bosque → pasillo → gigante
    const fwd=(d,y,da=0)=>new THREE.Vector3(T.x+Math.cos(T.a0+da)*d,y,T.z+Math.sin(T.a0+da)*d);
-   const K=[[0,fwd(60,p.y-20)],[2.6,fwd(60,p.y-20)],[3.8,fwd(15.5,0)],[5.8,fwd(15.5,0)],[7.2,fwd(120,4)],[11.5,fwd(140,8,-.15)],[12.8,fwd(23,0)],[20,fwd(22,0)],[21.3,fwd(175,40,.42)],[26,fwd(175,22,.42)]];
+   const K=[[0,fwd(60,p.y-20)],[2.4,fwd(30,p.y-9)],[3.4,fwd(11,T.H+3)],[4.4,fwd(12,T.H+1)],[5.4,fwd(15.5,0)],[6.4,fwd(15.5,0)],[7.2,fwd(120,4)],[11.5,fwd(140,8,-.15)],[12.8,fwd(23,0)],[20,fwd(22,0)],[21.3,fwd(175,40,.42)],[26,fwd(175,22,.42)]];
    let a=K[0],b=K[0];for(let i=0;i<K.length-1;i++)if(t>=K[i][0]){a=K[i];b=K[i+1];}const kk=b===a?0:ss(0,1,(t-a[0])/(b[0]-a[0]));const look=a[1].clone().lerp(b[1],kk);
-   {const e=ss(2.6,3.8,t),de=lerp(8.6,13.5,e),ye=lerp(p.y,T.H+1.3,e);camera.position.set(T.x+Math.cos(T.a0)*de,ye,T.z+Math.sin(T.a0)*de);}camera.lookAt(look);
+   {const e=ss(4.2,5.2,t),de=lerp(8.6,13.5,e),ye=lerp(p.y,T.H+1.3,e);camera.position.set(T.x+Math.cos(T.a0)*de,ye,T.z+Math.sin(T.a0)*de);}camera.lookAt(look);
    if(t>12.8&&t<20.3){const ca=Math.cos(T.a0),sa=Math.sin(T.a0),dc=lerp(28.6,27.6,ss(12.8,20,t));camera.position.set(T.x+ca*dc,1.6,T.z+sa*dc);camera.lookAt(T.x+ca*12,2.2,T.z+sa*12);
     FIRE.lights[0].position.set(T.x+ca*22,3.5,T.z+sa*22);FIRE.lights[0].intensity=26+Math.random()*10;FIRE.lights[1].position.set(T.x+ca*16,4,T.z+sa*16);FIRE.lights[1].intensity=t>15.2?30+Math.random()*12:6;
     if(t>16.3&&!f.cf){f.cf=1;for(let d2=18;d2<34;d2+=1.6)for(const sd of[-1,1]){const fl=fireAt(T.x+ca*d2-sa*sd*2.3,T.z+sa*d2+ca*sd*2.3,1.6+Math.random()*1.4);if(fl)fl.born=t+(34-d2)*.12;}}
@@ -1517,12 +1523,16 @@ const CINES={
    // cigarro: se enciende y se cae
    if(t<2.6){const up=ss(.2,1.6,t);const off=new THREE.Vector3(.15,-.2+up*.07,-.26);CIG.g.position.copy(camera.localToWorld(off));CIG.g.quaternion.copy(camera.quaternion);CIG.g.rotateY(.75);CIG.g.rotateX(-.25);CIG.g.rotateZ(.3);
     if(t>1&&t<2){CIG.light.intensity=1.6+Math.random()*.8;if(!f.zip){f.zip=1;nz(.06,.25,'highpass',3000);nz(.5,.18,'bandpass',600,.12);}}else CIG.light.intensity=t>2?.4:0;CIG.tipM.color.setRGB(t>1.4?.9:.23,t>1.4?.4:.16,.06);f.cv=new THREE.Vector3(0,0,0);f.cp=CIG.g.position.clone();}
-   else if(t<5.2){if(!f.drop){f.drop=1;tone(300,120,.3,.12,'sine');}f.cv.y-=9.8*dt;const tg=new THREE.Vector3(f.ig[0],0,f.ig[1]);const hv=tg.clone().sub(f.cp);hv.y=0;f.cp.addScaledVector(hv,dt*.55);f.cp.y=Math.max(.05,f.cp.y+f.cv.y*dt);CIG.g.position.copy(f.cp);CIG.g.rotation.x+=dt*9;CIG.light.intensity=.6;}
-   else if(!f.ign){f.ign=1;CIG.g.visible=false;CIG.light.intensity=0;fireAt(f.ig[0],f.ig[1],1.2);SND.boom(.3);}
+   else if(t<3.5){if(!f.drop){f.drop=1;tone(300,120,.3,.12,'sine');}const tg=f.can.position.clone();tg.y+=.5;f.cp.lerp(tg,Math.min(1,dt*3.2));f.cp.y-=dt*.6;CIG.g.position.copy(f.cp);CIG.g.rotation.x+=dt*7;CIG.light.intensity=.6;}
+   else if(t<6.2){if(!f.canF){f.canF=1;CIG.g.visible=false;CIG.light.intensity=0;f.cf1=fireAt(f.can.position.x,f.can.position.z,.8,f.can.position.y+.4);nz(.4,.3,'lowpass',500);}
+    if(t>4.3){if(!f.tip){f.tip=1;tone(140,60,.4,.2,'square');}f.canV.y-=9.8*dt;const o=new THREE.Vector3(Math.cos(T.a0),0,Math.sin(T.a0)).multiplyScalar(dt*2.2);f.can.position.add(o);f.can.position.y=Math.max(0,f.can.position.y+f.canV.y*dt);f.can.rotation.z+=dt*5;}
+    else f.can.rotation.z=Math.sin(t*20)*.04*ss(3.6,4.3,t)+(t-3.5)*.4;
+    if(f.cf1){f.cf1.x=f.can.position.x;f.cf1.z=f.can.position.z;f.cf1.y=f.can.position.y+.35;}
+    if(f.can.position.y<=0&&!f.ign){f.ign=1;f.ig=[f.can.position.x,f.can.position.z];SND.boom(1.2);S.shake=.8;for(let i=0;i<10;i++){const a=i*.63;fireAt(f.ig[0]+Math.cos(a)*2,f.ig[1]+Math.sin(a)*2,6+Math.random()*4);}fireAt(f.ig[0],f.ig[1],11);smokeAt(f.ig[0],f.ig[1],10,4);S.flash=.6;post.uniforms.flashC.value.set(1,.55,.2);FIRE.lights[2].position.set(f.ig[0],3,f.ig[1]);FIRE.lights[2].intensity=80;}}
    // el fuego se extiende
-   if(t>5.2){const R2=(t-5.2)*15;for(const tr of f.trees){if(!tr.lit&&tr.d<R2){tr.lit=true;fireAt(tr.x,tr.z,4.5+tr.h*2.2+tr.d*.035,tr.h*4.2);if(Math.random()<.4)smokeAt(tr.x,tr.z,6+tr.d*.06,tr.h*8);}}
+   if(f.ign){f.ft=(f.ft||0)+dt;const R2=f.ft*15;for(const tr of f.trees){if(!tr.lit&&tr.d<R2){tr.lit=true;fireAt(tr.x,tr.z,4.5+tr.h*2.2+tr.d*.035,tr.h*4.2);if(Math.random()<.4)smokeAt(tr.x,tr.z,6+tr.d*.06,tr.h*8);}}
     if(Math.random()<dt*3){const lt=f.trees.filter(o=>o.lit);if(lt.length){const o=lt[(Math.random()*lt.length)|0];smokeAt(o.x,o.z,7+o.d*.06,o.h*8);}}
-    fireCrackle(Math.min(1,(t-5)/6));const lt=f.trees.filter(o=>o.lit&&o.d<45);if(!(t>12.8&&t<20.3))FIRE.lights.forEach((l,i)=>{const o=lt[(i*7+((t*3)|0))%Math.max(1,lt.length)];if(o){l.position.set(o.x,4,o.z);l.intensity=(18+Math.random()*10)*Math.min(1,(t-5.2)/4);}});}
+    fireCrackle(Math.min(1,(t-5)/6));const lt=f.trees.filter(o=>o.lit&&o.d<45);if(!(t>12.8&&t<20.3))FIRE.lights.forEach((l,i)=>{const o=lt[(i*7+((t*3)|0))%Math.max(1,lt.length)];if(o){l.position.set(o.x,4,o.z);l.intensity=(18+Math.random()*10)*Math.min(1,f.ft/4);}});}
    fireTick(dt,t);
    // cielo en llamas
    const k=ss(6,14,t),sky=f.bg0.clone().lerp(new THREE.Color(0x6a1c08),k);scene.background.copy(sky);scene.fog.color.copy(sky);scene.fog.density=lerp(FOG_D*.6,.004,ss(5,9,t));hemi.color.setHex(0xff8a4a);hemi.intensity=lerp(f.h0,1.1,k);moon.color.setHex(0xff7030);moon.intensity=lerp(f.m0,1.2,k);torch.intensity=0;
