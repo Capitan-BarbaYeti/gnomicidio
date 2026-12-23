@@ -265,7 +265,7 @@ const MODS={
  ojopez:{fov:18,giant:3,giantDark:true,d:'Ves mucho más a los lados, pero el gigante (que apaga todas las luces hasta que lo miras) aparece el triple.'},
  arcoiris:{shiny:12,ginv:8,cnt:1.2,d:'Lluvia de shinys (12 veces más), pero hay un 20% más de gnomos.'},
  palido:{pale:6,paleT:15,d:'El Pálido aparece desde el principio y mucho más a menudo.'},
- amanecer:{spd:1.45,smoke:true,d:'Amanecer: ves casi como de día, pero los gnomos van un 45% más rápidos y solo puedes correr fumando. Recoge cajas de Gnolboro por el bosque y pulsa F para fumarte un cigarro: 25 segundos corriendo sin cansarte.'},
+ amanecer:{spd:1.45,smoke:true,torch:false,d:'Amanecer: ves casi como de día, pero no tienes linterna, los gnomos van un 45% más rápidos y solo puedes correr fumando. Empiezas con 2 Gnolboro; recoge más cajas por el bosque y pulsa F para fumarte uno: 25 segundos corriendo sin cansarte.'},
  sangre:{grab:4,noEsc:true,d:'Una sola agarrada te mata: no puedes soltarte pulsando E.'},
  pesadilla:{giantDark:true,alive:true,spd:1.5,cnt:1.45,torch:false,flash:2,grab:4,noEsc:true,pale:6,paleT:15,giant:3,heart:true,rec:true,fov:10,d:'Todo a la vez: sin linterna (visión nocturna), 4 fogonazos con recarga doble como única defensa, latido que te avisa, gnomos un 50% más rápidos y un 45% más numerosos (sin linterna, solo el fogonazo y las luces del mapa los paran), una agarrada mata, El Pálido desde el principio y el gigante el triple, que al salir apaga todas las luces del mapa hasta que lo mires. Lo más difícil del juego.'}};
 let _MC=null,_MCk='';function MOD(){if(S.dlc||S.speed||OPTS.fxon===false)return MOD0;const k=FONDO;if(k!==_MCk){_MCk=k;const m=MODS[k];_MC=m?Object.assign({},MOD0,m):MOD0;}return _MC;}
@@ -1139,7 +1139,7 @@ addEventListener('keydown',e=>{keys[e.code]=true;
  if(S.mode==='read'){if(e.code==='KeyE'||e.code==='Enter'||e.code==='Space')closeNote();return;}
  if(S.mode!=='play')return;
  if(e.code==='KeyO'){toggleFree();return;}
- if(e.code==='KeyF'&&!S.dlc&&MOD().smoke&&(S.cigs||0)>0&&(S.smokeT||0)<=0&&S.mode==='play'){S.cigs--;S.smokeT=25;S.smokeLit=0;nz(.06,.25,'highpass',3000);nz(.5,.18,'bandpass',600,.12);say('Te enciendes un Gnolboro. A correr.',2);return;}
+ if(e.code==='KeyF'&&!S.dlc&&MOD().smoke&&S.mode==='play'){if((S.smokeT||0)>0){say('Ya te estás fumando uno.',1.2);return;}if((S.cigs||0)<=0){say('No te quedan Gnolboro. Busca cajas por el bosque.',2);return;}S.cigs--;S.smokeT=25;S.smokeLit=0;nz(.06,.25,'highpass',3000);nz(.5,.18,'bandpass',600,.12);say('Te enciendes un Gnolboro. A correr.',2);return;}
  if(e.code==='KeyF'){if(!S.dlc&&MOD().torch===false){say('Sin linterna con la visión nocturna',1.5);S.torchOn=false;}else S.torchOn=!S.torchOn;SND.click();}
  if(e.code==='KeyQ'){if(S.dlc==='ruin')ruinFlash();else if(S.dlc==='arena')arenaFlash();else if(!S.dlc)doFlash();}
  if(e.code==='KeyM'&&!S.dlc&&S.mode==='play'){$('mapa').classList.toggle('on');SND.click();}
@@ -1372,10 +1372,10 @@ const camLocal=new THREE.Vector3();
 function camRig(lx,ly,lz){camLocal.set(lx,ly,lz);VANG.localToWorld(camLocal);camera.position.copy(camLocal);}
 const PACKS=[];
 function packsReset(){for(const p of PACKS)scene.remove(p.m);PACKS.length=0;}
-function packsSpawn(){packsReset();cigBuild();const src=TWR.pack;let n=0;for(let k=0;k<4000&&n<28;k++){const x=R(-HALF+8,HALF-8),z=R(-HALF+8,HALF-8);if(Math.hypot(x,z)<12||!freeAt(x,z,.8)||PACKS.some(p=>Math.hypot(p.x-x,p.z-z)<18))continue;
-  const m=src.clone();m.scale.setScalar(2.4);m.position.set(x,.2,z);scene.add(m);const gl=new THREE.PointLight(0xffd080,.8,3.5,1.6);gl.position.y=.25;m.add(gl);PACKS.push({x,z,m,on:true});n++;}}
+function packsSpawn(){packsReset();cigBuild();const src=TWR.pack;let n=0;for(let k=0;k<12000&&n<90;k++){const x=R(-HALF+6,HALF-6),z=R(-HALF+6,HALF-6);if(Math.hypot(x,z)<6||!freeAt(x,z,.7)||PACKS.some(p=>Math.hypot(p.x-x,p.z-z)<11))continue;
+  const m=src.clone();m.scale.setScalar(2.4);m.position.set(x,.2,z);scene.add(m);PACKS.push({x,z,m,on:true});n++;}}
 function modTick(dt,near){towerTick(dt);const M=MOD();
- if(M.smoke&&S.mode==='play'){if(!S.packsOn){S.packsOn=true;S.cigs=S.cigs||0;packsSpawn();}
+ if(M.smoke&&S.mode==='play'){if(!S.packsOn){S.packsOn=true;S.cigs=2;packsSpawn();}
   for(const p of PACKS){if(!p.on)continue;p.m.rotation.y+=dt*1.5;p.m.position.y=.2+Math.sin(S.time*2+p.x)*.05;if(Math.hypot(S.x-p.x,S.z-p.z)<1.3){p.on=false;p.m.visible=false;S.cigs++;SND.pick();say(`Caja de Gnolboro (${S.cigs}). Pulsa F para fumar.`,2.2);}}
   if((S.smokeT||0)>0){S.smokeT-=dt;S.stamina=100;cigBuild();CIG.g.visible=true;const off=new THREE.Vector3(.15,-.19,-.27);CIG.g.position.copy(camera.localToWorld(off));CIG.g.quaternion.copy(camera.quaternion);CIG.g.rotateY(.75);CIG.g.rotateX(-.25);CIG.g.rotateZ(.3);
    const gw=.45+.12*Math.sin(S.time*6);CIG.tipM.color.setRGB(.35+gw*.65,.1+gw*.35,.04);CIG.light.intensity=gw*.5;S.smkT=(S.smkT||0)-dt;if(S.smkT<=0){S.smkT=.08;const q=CIG.smk.find(o=>o.t<0);if(q){q.t=0;CIG.tip.getWorldPosition(q.m.position);q.m.visible=true;}}
