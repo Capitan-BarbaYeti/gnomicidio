@@ -1,0 +1,1 @@
+{"name":"gnomicidio","productName":"Gnomicidio","version":"1.0.0","description":"Gnomicidio","main":"main.js","author":"CBY Studios","license":"UNLICENSED","dependencies":{"@fontsource/press-start-2p":"^5.3.1","@fontsource/vt323":"^5.3.1","three":"^0.170.0"},"devDependencies":{"@electron/packager":"^20.3.1","electron":"^33.4.11","resedit":"^3.1.1"}}
