@@ -801,11 +801,22 @@ function paleScream(){if(!AC)return;if(GBUF){const t=AC.currentTime,sh=AC.create
   for(const[r,d,g]of[[.3,0,1],[.22,.05,.8],[.38,.12,.6],[.26,.5,.7]]){const s=AC.createBufferSource();s.buffer=GBUF;s.playbackRate.value=r;const gg=AC.createGain();gg.gain.value=g;s.connect(gg);gg.connect(pre);s.start(t+d);}
   setTimeout(()=>out.disconnect(),3500);return;}
  tone(700,2600,.9,.35,'sawtooth');tone(520,1900,.9,.25,'square');nz(1,.8,'highpass',1500);nz(.8,.6,'bandpass',3000,.05,.7);}
-function paleUpdate(dt,blink){if(PALE.jump>=0){PALE.jump+=dt;const J=PALE.jump;
-  if(J>1.55&&!PALE.scared){PALE.scared=true;paleScream();S.shake=2.6;S.flash=.25;post.uniforms.flashC.value.set(.5,0,0);}
-  if(PALE.scared){S.shake=Math.max(S.shake,2.4);const p=camera.position,dx=-Math.sin(S.yaw),dz=-Math.cos(S.yaw),dl=1;PALE.mesh.visible=true;S.pitch*=.5;torch.intensity=0;const sc=1.15,fw=PALE.nose[0]*sc+.85;CL[0].color.setHex(0xff2a10);CL[0].distance=6;CL[0].intensity=2.2+Math.random();CL[0].position.set(p.x,p.y-.4,p.z);PALE.mesh.scale.setScalar(sc);
-   PALE.mesh.position.set(p.x+dx/dl*fw,p.y-PALE.nose[1]*sc-.42,p.z+dz/dl*fw);PALE.mesh.rotation.set(0,Math.atan2(-dx,-dz),0);PALE.head.rotation.set(.12,0,.75);}
-  if(J>2.5){CL[0].intensity=0;PALE.jump=-1;PALE.scared=false;PALE.mesh.visible=false;PALE.mesh.scale.setScalar(1);S.caught=.001;S.starting=-1;$('big').innerHTML='<span>Te ha atrapado</span>';}return;}
+function paleUpdate(dt,blink){if(PALE.jump>=0){if(PALE.jump===0){const fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);let dd0=2.8;for(const dq of[2.8,2.4,2,3.3,1.7]){if(freeAt(S.x-fx*dq,S.z-fz*dq,.45)){dd0=dq;break;}}PALE.jx=S.x-fx*dd0;PALE.jz=S.z-fz*dd0;PALE.y0=S.yaw;PALE.cr=0;PALE.br=0;}
+  PALE.jump+=dt;const J=PALE.jump,p=camera.position;
+  // 0-1.5: pasos que se acercan por detrás, la linterna empieza a fallar
+  if(J<1.5){torch.intensity*=J>.6&&Math.random()<J*.25?.15:1;if(J>1.1&&!PALE.br){PALE.br=1;nz(.9,.22,'bandpass',420,0,.6);tone(70,55,.9,.12,'sine');}}
+  // 1.5-2.2: todo se apaga, silencio, te das la vuelta
+  else if(J<2.2){S.dark=1;torch.intensity=0;if(!PALE.cr){PALE.cr=1;if(drone)drone.gain.setTargetAtTime(0,AC.currentTime,.05);paleCrack(1);}const u=ss(1.6,2.15,J);S.yaw=PALE.y0+Math.PI*u;S.pitch*=.9;
+   PALE.mesh.visible=true;PALE.mesh.scale.setScalar(1.12);const g=(typeof topAt==='function')?0:0;PALE.mesh.position.set(PALE.jx,g,PALE.jz);PALE.mesh.rotation.set(0,Math.atan2(S.x-PALE.jx,S.z-PALE.jz),0);PALE.head.rotation.set(.05,0,.35);}
+  // 2.2-3.05: una luz fría parpadea y lo ves ahí, quieto, girando la cabeza
+  else if(J<3.05){S.dark=0;torch.intensity=0;const fl=Math.random()<.14?0:1;CL[0].color.setHex(0xbfc6d6);CL[0].distance=7;CL[0].intensity=(1.1+Math.random()*.25)*fl;CL[0].position.set(p.x,p.y+.15,p.z);
+   const hu=ss(2.3,2.95,J);PALE.head.rotation.set(.05+hu*.1,0,.35+hu*.75);if(J>2.45&&PALE.cr===1){PALE.cr=2;paleCrack(.8);}if(J>2.75&&PALE.cr===2){PALE.cr=3;paleCrack(1);}
+   PALE.mesh.updateMatrixWorld(true);PALE.head.getWorldPosition(tmpV);const hx=tmpV.x-p.x,hy=tmpV.y+.12-p.y,hz=tmpV.z-p.z,ty=Math.atan2(-hx,-hz),tp=Math.atan2(hy,Math.hypot(hx,hz));const kk=Math.min(1,dt*(J<2.35?20:4));S.yaw+=wrap(ty-S.yaw)*kk;S.pitch+=(tp-S.pitch)*kk;S.shake=Math.max(S.shake,.25);}
+  // 3.05-3.3: se lanza contra ti
+  else if(J<3.3){if(!PALE.scared){PALE.scared=true;paleScream();S.flash=.35;post.uniforms.flashC.value.set(.45,.02,0);}const u=ss(3.05,3.25,J);const fx=Math.sin(S.yaw),fz=Math.cos(S.yaw);
+   const fx2=-Math.sin(S.yaw)*Math.cos(S.pitch),fy2=Math.sin(S.pitch),fz2=-Math.cos(S.yaw)*Math.cos(S.pitch);PALE.mesh.updateMatrixWorld(true);PALE.head.getWorldPosition(tmpV);const ox=tmpV.x-PALE.mesh.position.x,oy=tmpV.y-PALE.mesh.position.y,oz=tmpV.z-PALE.mesh.position.z;if(!PALE.lu){PALE.lu={d:Math.hypot(tmpV.x-p.x,tmpV.y-p.y,tmpV.z-p.z)};}const dd=lerp(PALE.lu.d,.62,u);PALE.mesh.position.set(p.x+fx2*dd-ox,p.y+fy2*dd-oy-.08,p.z+fz2*dd-oz);S.shake=Math.max(S.shake,1.4);CL[0].color.setHex(0xff2a10);CL[0].intensity=2.2+Math.random();PALE.head.rotation.set(.18,0,1.15);}
+  // corte a negro
+  else{CL[0].intensity=0;PALE.jump=-1;PALE.scared=false;PALE.lu=null;S.pitch=0;PALE.mesh.visible=false;PALE.mesh.scale.setScalar(1);S.caught=1;S.starting=-1;S.dark=0;$('big').innerHTML='<span>Te ha atrapado</span>';}return;}
  if(PALE.hold>0){PALE.hold-=dt;S.dark=1;}
  if(!PALE.active){if(blink&&!S.caught&&(S.forcePale||(S.time>=(PALE.coolUntil||0)&&(PALE.retry||(S.time>MOD().paleT&&Math.random()<.03*MOD().pale))))){if(paleSpawn()){S.forcePale=false;PALE.retry=false;}else if(!S.forcePale)PALE.retry=PALE.retry||false;}return;}
  paleLook(PALE.mesh,PALE.head,PALE.hs,PALE.x,PALE.z,dt);const d=Math.hypot(PALE.x-S.x,PALE.z-S.z);tmpV.set(PALE.x,.6,PALE.z);const inView=frustum.containsPoint(tmpV);
@@ -830,6 +841,9 @@ function chorus(){if(!AC)return;for(let i=0;i<30;i++)setTimeout(()=>{const a=R(0
  setTimeout(()=>{if(!AC)return;master.gain.cancelScheduledValues(AC.currentTime);master.gain.setValueAtTime(0,AC.currentTime);setTimeout(()=>master.gain.setTargetAtTime(OPTS.vol,AC.currentTime,.4),3000);},1750);}
 function followStep(){if(!AC||!S.fol)return;const fy=S.fol.fy,bx=S.x+Math.sin(fy)*3,bz=S.z+Math.cos(fy)*3,p=AC.createPanner();p.panningModel='HRTF';p.refDistance=2;setP(p,bx,.2,bz);p.connect(busFX);
  const t=AC.currentTime+.22,s=AC.createBufferSource();s.buffer=NB;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=R(1400,2000);f.Q.value=1.2;const g=AC.createGain();g.gain.setValueAtTime(.45,t);g.gain.exponentialRampToValueAtTime(.001,t+.07);s.connect(f);f.connect(g);g.connect(p);s.start(t,Math.random());s.stop(t+.08);setTimeout(()=>p.disconnect(),1500);}
+function caughtSnd(){if(!AC)return;tone(90,38,.55,.5,'sine');nz(.5,.4,'lowpass',380);nz(.9,.18,'bandpass',900,.15,1.5);tone(60,30,1.4,.25,'sine',.3);
+ for(let i=0;i<3;i++)setTimeout(()=>{const a=R(0,6.28);giggle({x:S.x+Math.cos(a)*1.2,z:S.z+Math.sin(a)*1.2,y:.5,rate:R(.5,.7)},.9,true,'whisper');},250+i*380);
+ for(let i=0;i<4;i++)tone(55,45,.12,.35-i*.07,'sine',.2+i*.55);}
 function gnomeScream(){if(!AC||!GBUF)return;const t=AC.currentTime,sh=AC.createWaveShaper(),cv=new Float32Array(2048),k=90;for(let i=0;i<2048;i++){const x=i/1023.5-1;cv[i]=(1+k)*x/(1+k*Math.abs(x));}sh.curve=cv;
  const pre=AC.createGain();pre.gain.value=6;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;const out=AC.createGain();out.gain.value=.7;pre.connect(sh);sh.connect(lp);lp.connect(out);out.connect(busG);
  for(const[r,d,g]of[[.48,0,1],[.36,.04,.8],[.6,.1,.6]]){const s=AC.createBufferSource();s.buffer=GBUF;s.playbackRate.value=r;const gg=AC.createGain();gg.gain.value=g;s.connect(gg);gg.connect(pre);s.start(t+d);}setTimeout(()=>out.disconnect(),3000);}
@@ -1406,12 +1420,9 @@ function update(dt){
  if(grabbers>0&&!S.caught){S.grab+=grabbers*13*dt*MOD().grab;S.shake=Math.max(S.shake,.12);}else S.grab=Math.max(0,S.grab-22*dt);
  if(S.grab>=100&&!S.caught&&S.jump2<0){
   if(S.thrown&&!tl){startEnding(5);return;}
-  S.jump2=0;S.starting=-1;S.caughtN++;gnomeScream();ach('capturado');releaseAll(false);for(const g of POOL)if(g.active&&Math.hypot(g.x-S.x,g.z-S.z)<1.5){g.frozenUntil=S.time+3;}}
- if(S.jump2>=0){S.jump2+=dt;S.shake=Math.max(S.shake,2.2);torch.intensity=0;const p=camera.position,dx=-Math.sin(S.yaw),dz=-Math.cos(S.yaw),sc=1.5,fw=JG.nose[0]*sc+.5;
-  JG.visible=true;JG.scale.setScalar(sc);JG.position.set(p.x+dx*fw,p.y-JG.nose[1]*sc-.12,p.z+dz*fw);JG.rotation.set(0,Math.atan2(-dx,-dz),0);
-  CL[1].color.setHex(0xff4a20);CL[1].distance=5;CL[1].intensity=2.4+Math.random();CL[1].position.set(p.x,p.y-.3,p.z);
-  if(S.jump2>.95){S.jump2=-1;JG.visible=false;CL[1].intensity=0;S.caught=.001;$('big').innerHTML='<span>Te han atrapado</span>';}}
- if(S.caught){S.caught+=dt*.8;if(S.caught>=1.3)respawn();}
+  S.jump2=0;S.starting=-1;S.caughtN++;caughtSnd();ach('capturado');releaseAll(false);for(const g of POOL)if(g.active&&Math.hypot(g.x-S.x,g.z-S.z)<1.5){g.frozenUntil=S.time+3;}}
+ if(S.jump2>=0){S.jump2=-1;JG.visible=false;S.caught=.001;S.shake=Math.max(S.shake,.5);$('big').innerHTML='<span>Atrapado</span>';}
+ if(S.caught){S.caught+=dt*(S.caught<1?.75:1);if(S.caught<1){S.pitch+=(-.75-S.pitch)*Math.min(1,dt*1.6);torch.intensity*=.94;}if(S.caught>=2.5)respawn();}
  /* furgoneta arrancando */
  if(starting&&!S.caught){S.starting+=dt;S.x=S.vx;S.z=S.vz;$('start').style.display='block';$('startBar').style.width=Math.min(100,S.starting/7*100)+'%';
   if(Math.floor(S.starting/.9)!==Math.floor((S.starting-dt)/.9))SND.cough();
@@ -1442,7 +1453,7 @@ function update(dt){
 function listener(){if(!AC)return;const L=AC.listener,p=camera.position;camera.getWorldDirection(camDir);if(L.positionX){L.positionX.value=p.x;L.positionY.value=p.y;L.positionZ.value=p.z;L.forwardX.value=camDir.x;L.forwardY.value=camDir.y;L.forwardZ.value=camDir.z;L.upX.value=0;L.upY.value=1;L.upZ.value=0;}else{L.setPosition(p.x,p.y,p.z);L.setOrientation(camDir.x,camDir.y,camDir.z,0,1,0);}}
 function respawn(){releaseAll(false);S.vel={x:0,z:0};S.y=0;S.vy=0;S.air=false;S.slide=null;S.spin=null;const l=LAMPS[S.cp];S.x=l.cx+R(-1,1);S.z=l.cz+R(-1,1);collide();
  for(const g of POOL){if(!g.active)continue;const dx=g.x-l.cx,dz=g.z-l.cz,d=Math.hypot(dx,dz);if(d<22){const nd=R(24,34),u=d>.01?dx/d:1,v=d>.01?dz/d:0;moveG(g,l.cx+u*nd,l.cz+v*nd);repose(g);face(g);}}
- S.grab=0;S.caught=0;S.battery=Math.max(S.battery,30);$('big').style.opacity=0;say('Despiertas junto a '+l.name+'.',3.5);}
+ S.grab=0;S.caught=0;S.pitch=0;S.battery=Math.max(S.battery,30);$('big').style.opacity=0;say('Despiertas junto a '+l.name+'.',3.5);}
 
 /* ================= CINEMÁTICAS ================= */
 const CINE={n:0,t:0,dur:0,admin:false,f:{}};
@@ -1744,7 +1755,7 @@ $('admin').addEventListener('click',e=>{const a=e.target.dataset?.a;if(a==='clos
 
 /* ================= RENDER LOOP ================= */
 function render(){post.uniforms.time.value=S.time;if(S.mode!=='cine'){if(S.dlc||OPTS.day)post.uniforms.tintA.value=0;else{const G=gameF();post.uniforms.tintA.value=G.ta;post.uniforms.tint.value.set(...G.tc);}post.uniforms.fx.value=(S.dlc||OPTS.day)?0:(gameF().fx||0);post.uniforms.flash.value=S.flash;post.uniforms.grab.value=S.grab/100;post.uniforms.dark.value=S.dark;post.uniforms.fade.value=S.mode==='card'?1:S.caught?Math.min(1,S.caught):0;}
- $('big').style.opacity=S.mode==='card'?1:S.caught>.3?1:0;
+ $('big').style.opacity=S.mode==='card'?1:S.caught>.97?1:0;
  renderer.setRenderTarget(rt);renderer.render(CUR||scene,camera);renderer.setRenderTarget(null);renderer.render(postScene,postCam);}
 /* ================= DLC ================= */
 var CUR=scene;
@@ -2319,11 +2330,9 @@ function arenaUpdate(dt){S.time+=dt;const T=S.time,A=S.ar;if(msgT>0){msgT-=dt;if
   if(dd<.95&&!lit&&!S.ghost&&!stunned&&!busy&&arLatched().length<3){g.latched=true;A.gr++;g.ang=Math.atan2(g.z-S.z,g.x-S.x);m.geometry=g.set[10]||GEOS[10];S.shake=Math.max(S.shake,.45);giggle(g,1.2,true,'one');grabbers++;
    const fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);if(Math.cos(g.ang)*fx+Math.sin(g.ang)*fz>.5)S.lookDown=.35;}}
  S.grabbers=grabbers;if(grabbers>0)S.grab=Math.min(100,S.grab+13*grabbers*dt);else S.grab=Math.max(0,S.grab-20*dt);
- if(S.grab>=100&&A.jump<0&&!S.caught&&!A.dead){A.jump=0;gnomeScream();arPush(0,0);}
- if(A.jump>=0){A.jump+=dt;S.shake=Math.max(S.shake,2.2);AR.torch.intensity=0;const p=camera.position,dx=-Math.sin(S.yaw),dz=-Math.cos(S.yaw),sc=1.5,fw=JG.nose[0]*sc+.5;
-  AR.jg.visible=true;AR.jg.scale.setScalar(sc);AR.jg.position.set(p.x+dx*fw,p.y-JG.nose[1]*sc-.12,p.z+dz*fw);AR.jg.rotation.set(0,Math.atan2(-dx,-dz),0);AR.red.intensity=2.4+Math.random();AR.red.position.set(p.x,p.y-.3,p.z);
-  if(A.jump>.95){A.jump=-1;AR.jg.visible=false;AR.red.intensity=0;arDie(A.jumpWhy||'Te han atrapado');}}
- if(A.dead){S.caught=Math.max(S.caught,.001)+dt*.8;if(S.caught>=1.1){S.caught=0;arenaEnd();return;}}
+ if(S.grab>=100&&A.jump<0&&!S.caught&&!A.dead){A.jump=0;caughtSnd();arPush(0,0);}
+ if(A.jump>=0){A.jump=-1;AR.jg.visible=false;AR.red.intensity=0;arDie(A.jumpWhy||'Atrapado');}
+ if(A.dead){S.caught=Math.max(S.caught,.001)+dt*(S.caught<1?.75:1);if(S.caught<1)S.pitch+=(-.75-S.pitch)*Math.min(1,dt*1.6);if(S.caught>=2.3){S.caught=0;S.pitch=0;arenaEnd();return;}}
  $('srt').textContent=fmt(A.t);$('srt').style.display='block';$('comp').style.display='none';
  $('prompt').style.top=S.grabbers>0?'82%':'58%';const near=AR.items.find(it=>Math.hypot(it.x-S.x,it.z-S.z)<1.7);
  $('prompt').textContent=A.jump>=0||A.dead?'':S.grabbers>0?'¡Pulsa [E] repetidamente! '+'■'.repeat(S.struggle||0)+'□'.repeat(STRUGGLE-(S.struggle||0)):near?'[E] Coger '+(near.type==='bat'?'las pilas':'el fogonazo'):'';
@@ -2521,11 +2530,9 @@ function ruinUpdate(dt){S.time+=dt;const T=S.time;if(msgT>0){msgT-=dt;if(msgT<=0
    const fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);if(Math.cos(g.ang)*fx+Math.sin(g.ang)*fz>.5)S.lookDown=.35;}}
  S.grabbers=grabbers;
  if(grabbers>0)S.grab=Math.min(100,S.grab+13*grabbers*dt);else S.grab=Math.max(0,S.grab-20*dt);
- if(S.grab>=100&&S.ru.jump<0&&!S.caught){S.ru.jump=0;S.ru.ca++;gnomeScream();rReleaseAll(false);}
- if(S.ru.jump>=0){S.ru.jump+=dt;S.shake=Math.max(S.shake,2.2);RU.torch.intensity=0;const p=camera.position,dx=-Math.sin(S.yaw),dz=-Math.cos(S.yaw),sc=1.5,fw=JG.nose[0]*sc+.5;
-  RU.jg.visible=true;RU.jg.scale.setScalar(sc);RU.jg.position.set(p.x+dx*fw,p.y-JG.nose[1]*sc-.12,p.z+dz*fw);RU.jg.rotation.set(0,Math.atan2(-dx,-dz),0);RU.red.intensity=2.4+Math.random();RU.red.position.set(p.x,p.y-.3,p.z);
-  if(S.ru.jump>.95){S.ru.jump=-1;RU.jg.visible=false;RU.red.intensity=0;S.caught=.001;$('big').innerHTML='<span>Te han atrapado</span>';}}
- if(S.caught){S.caught+=dt*.8;if(S.caught>=1.3){S.x=rwx(13);S.z=rwz(16);S.yaw=0;S.grab=0;S.caught=0;S.battery=Math.max(S.battery,30);$('big').style.opacity=0;
+ if(S.grab>=100&&S.ru.jump<0&&!S.caught){S.ru.jump=0;S.ru.ca++;caughtSnd();rReleaseAll(false);}
+ if(S.ru.jump>=0){S.ru.jump=-1;RU.jg.visible=false;RU.red.intensity=0;S.caught=.001;$('big').innerHTML='<span>Atrapado</span>';}
+ if(S.caught){S.caught+=dt*(S.caught<1?.75:1);if(S.caught<1){S.pitch+=(-.75-S.pitch)*Math.min(1,dt*1.6);RU.torch.intensity*=.94;}if(S.caught>=2.5){S.x=rwx(13);S.z=rwz(16);S.yaw=0;S.pitch=0;S.grab=0;S.caught=0;S.battery=Math.max(S.battery,30);$('big').style.opacity=0;
    for(const g of RU.gn){if(g.dead)continue;if(Math.hypot(g.x-S.x,g.z-S.z)<20){g.x=rwx(g.home[0]);g.z=rwz(g.home[1]);g.frozenUntil=S.time+3;}}say('Despiertas en el vestíbulo.',3);}}
  /* interacción */
  RU.inter=null;let bd=99;const cand=(dist,text,act)=>{if(dist<bd){bd=dist;RU.inter={text,act};}};
