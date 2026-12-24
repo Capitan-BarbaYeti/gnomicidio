@@ -1113,7 +1113,31 @@ function resume(){play();}
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),sx=t-m*60;return m+':'+(sx<10?'0':'')+sx.toFixed(2);};
 const fmtH=t=>{t=Math.floor(t);const h=Math.floor(t/3600),m=Math.floor(t/60)%60,sx=t%60;return (h?h+' h ':'')+m+' min '+sx+' s';};
 const bestSR=()=>LS.get('raices.speed',null);
-function startSpeed(){initAudio();if(SRM){SRM.pause();SRM.currentTime=0;}newGame();S.speed=true;S.started=true;play();say('SPEEDRUN · 3 piezas lo antes posible. Clic izquierdo: deslizarte · Espacio: saltar (durante el deslizamiento, 360).',6);}
+// Fantasma del récord: un gnomo de gorro morado repite tu mejor carrera (posición, salto y giro a cada instante)
+const GH={m:null,geo:null,key:null,d:null,rec:null,lastT:-1,ph:0,px:0,pz:0};
+function ghostKey(){if(!S.speed)return null;if(S.dlc==='park')return PK&&PK.def.key+'.ghost';return S.dlc?null:'raices.speed.ghost';}
+function ghostMesh(){if(GH.m)return GH.m;const C=Object.assign({},COL,{hat:0xa040ff,shirt:0x3a3a5a,pants:0x3a4a3a});
+ const W=(lL,lR,aL,aR)=>buildGnome({legL:lL,legR:lR,lean:[.16,0,0],armL:[aL,.12,0],armR:[aR,.12,0],head:[-.12,0,0]},C);
+ GH.geo=[W([-.55,.15],[.45,.35],.55,-.55),W([-.05,.7],[.1,0],.1,-.1),W([.45,.35],[-.55,.15],-.55,.55),W([.1,0],[-.05,.7],-.1,.1)];
+ GH.m=new THREE.Mesh(GH.geo[1],new THREE.MeshBasicMaterial({vertexColors:true,color:0xc8a8ff,transparent:true,opacity:.36,depthWrite:false}));GH.m.renderOrder=5;GH.m.visible=false;return GH.m;}
+function ghostBegin(){ghostMesh();GH.key=ghostKey();GH.rec=[];GH.lastT=-1;GH.ph=0;GH.d=null;const g=GH.key&&LS.get(GH.key,null);if(g&&g.v===1&&g.d&&g.d.length>=10)GH.d=g.d;GH.m.visible=false;}
+function ghostSave(rec){if(!GH.key||!GH.rec||GH.rec.length<10){GH.rec=null;return;}if(rec||!GH.d){try{LS.set(GH.key,{v:1,d:GH.rec});}catch(e){}}GH.rec=null;}
+function ghostOff(){if(GH.m)GH.m.visible=false;}
+function ghostTick(dt){const k=ghostKey();if(!k||k!==GH.key){ghostOff();return;}const t=S.srT||0,done=S.dlc==='park'?S.pk&&S.pk.done:false;
+ // grabar
+ if(GH.rec){while(GH.rec.length&&GH.rec[GH.rec.length-5]/100>t+.001)GH.rec.length-=5;if(GH.rec.length)GH.lastT=GH.rec[GH.rec.length-5]/100;else GH.lastT=-1;
+  if(S.srOn&&!done&&t-GH.lastT>=1/15&&GH.rec.length<5*15*1200){GH.rec.push(Math.round(t*100),Math.round(S.x*50),Math.round((S.y||0)*50),Math.round(S.z*50),Math.round(S.yaw*100));GH.lastT=t;}}
+ // reproducir
+ const d=GH.d,m=GH.m;if(!d){m.visible=false;return;}const sc=CUR||scene;if(m.parent!==sc)sc.add(m);
+ const n=d.length/5,tE=d[(n-1)*5]/100;let lo=0,hi=n-1;while(hi-lo>1){const mi=(lo+hi)>>1;if(d[mi*5]/100<=t)lo=mi;else hi=mi;}
+ const a=lo*5,b=hi*5,ta=d[a]/100,tb=d[b]/100,u=tb>ta?Math.max(0,Math.min(1,(t-ta)/(tb-ta))):0;
+ let x=d[a+1]/50,y=d[a+2]/50,z=d[a+3]/50,yw=d[a+4]/100;const bx=d[b+1]/50,by=d[b+2]/50,bz=d[b+3]/50;
+ if(Math.hypot(bx-x,bz-z)<8){x+=(bx-x)*u;y+=(by-y)*u;z+=(bz-z)*u;yw+=wrap(d[b+4]/100-yw)*u;}
+ const mv=Math.hypot(x-GH.px,z-GH.pz);GH.px=x;GH.pz=z;if(mv<3)GH.ph+=mv/.42;m.geometry=GH.geo[mv>.002?Math.floor(GH.ph)%4:1];
+ m.position.set(x,y,z);m.rotation.y=yw+Math.PI;m.scale.setScalar(1.45);
+ const dc=Math.hypot(x-camera.position.x,y+1-camera.position.y,z-camera.position.z);let op=.36*Math.min(1,Math.max(0,(dc-1.2)/3));if(t>tE)op*=Math.max(0,1-(t-tE)/1.5);
+ m.material.opacity=op;m.visible=op>.01;}
+function startSpeed(){initAudio();if(SRM){SRM.pause();SRM.currentTime=0;}newGame();S.speed=true;ghostBegin();S.started=true;play();say('SPEEDRUN · 3 piezas lo antes posible. Clic izquierdo: deslizarte · Espacio: saltar (durante el deslizamiento, 360).',6);}
 function statsHTML(speed){const R0=[];if(!speed)R0.push(['Tiempo',fmtH(S.playT)]);
  R0.push(['Veces agarrado',S.grabN],['Veces atrapado',S.caughtN],['Fogonazos usados',S.flashN]);if(!speed)R0.push(['Notas leídas',S.nn+'/10']);
  const rr=[S.rare.shiny&&'gnomo invertido',S.rare.giant&&'gnomo gigante',S.rare.pale&&'el Pálido'].filter(Boolean);R0.push(['Rarezas vistas',rr.length?rr.join(', '):'ninguna']);
@@ -1123,7 +1147,7 @@ function cardDone(){S.cardAt=0;$('big').style.opacity=0;$('big').classList.remov
 function victory(){if(!AC)return;const a=new Audio('victoria.mp3');let ok=false;try{const src=AC.createMediaElementSource(a);const g=AC.createGain();g.gain.value=.8;src.connect(g);g.connect(master);}catch(e){}
  a.addEventListener('playing',()=>ok=true);a.play().catch(()=>{});
  setTimeout(()=>{if(ok)return;[[523,0],[659,.14],[784,.28],[1047,.42],[784,.62],[1047,.76]].forEach(([f,d],i)=>tone(f,f,i>4?.7:.18,.22,'square',d));},400);}
-function speedFinish(){const t=S.srT,best=bestSR(),rec=best==null||t<best;if(rec){LS.set('raices.speed',t);victory();}
+function speedFinish(){const t=S.srT,best=bestSR(),rec=best==null||t<best;ghostSave(rec);if(rec){LS.set('raices.speed',t);victory();}
  if(document.pointerLockElement===canvas){ignoreUnlock=true;try{document.exitPointerLock();}catch(e){}}
  releaseAll(false);S.grab=0;S.slide=null;SND.pick();
  showCard('<b>SPEEDRUN · 3 PIEZAS</b><span>'+fmt(t)+'</span>'+(rec?'<em>¡NUEVO RÉCORD!</em>':'<em>Récord: '+fmt(best)+'</em>')+(S.hopMax>1?'<em style="color:#bfb6a4">Mejor cadena de bunny hop: '+S.hopMax+' saltos</em>':'')+statsHTML(true));}
@@ -1965,7 +1989,7 @@ function maestroFinale(dt){const F=S.pk.fin;F.t+=dt;const t=F.t;for(const id of[
 const COURSES={};for(const k in COURSE_DEFS)COURSES[k]=buildCourse(COURSE_DEFS[k]);
 let PK=COURSES.setas;
 const bestPK=(id)=>LS.get(COURSE_DEFS[id||PK.def.id].key,null);
-function parkStart(id){if(typeof id!=='string')id=PK.def.id;PK=COURSES[id];initAudio();if(SRM){SRM.pause();SRM.currentTime=0;}newGame();S.started=true;S.dlc='park';S.speed=true;CUR=PK.scene;dlcHud('park');
+function parkStart(id){if(typeof id!=='string')id=PK.def.id;PK=COURSES[id];initAudio();if(SRM){SRM.pause();SRM.currentTime=0;}newGame();S.started=true;S.dlc='park';S.speed=true;ghostBegin();CUR=PK.scene;dlcHud('park');
  S.pk={cp:0,cpTime:0,last:0,falls:0,fallT:0,done:false,deaths:0,lavaY:PK.def.lava?PK.pl[0].h-PK.def.lava.below:-999};const p=PK.pl[0];S.x=p.x;S.z=p.z;S.y=p.h;S.apex=p.h;S.yaw=PK.startYaw;S.pitch=-.1;play();say(PK.def.intro,6);}
 function pkH(p,x,z){if(p.kind==='c')return Math.hypot(x-p.x,z-p.z)<p.r+.22?p.h:null;const dx=x-p.x0,dz=z-p.z0,u=dx*p.ux+dz*p.uz,v=-dx*p.uz+dz*p.ux;if(u<-.15||u>p.L+.15||Math.abs(v)>p.w/2+.12)return null;return p.h0+(p.h1-p.h0)*Math.max(0,Math.min(1,u/p.L));}
 function topAt(x,z,y){let best=-1e9,bp=null;for(const p of PK.pl){const hh=pkH(p,x,z);if(hh===null||hh>y+.35||hh<=best)continue;best=hh;bp=p;}return [best,bp];}
@@ -1988,7 +2012,7 @@ function parkLand(p){if(!p)return;
  if((keys.Space||S.jumpBuf>0)){S.jumpBuf=0;S.vy=5.0;S.air=true;S.y+=.002;const m=Math.hypot(S.vel.x,S.vel.z);if(m>.1){const nm=Math.min(18,m*1.07+.3);S.vel.x*=nm/m;S.vel.z*=nm/m;}S.hops++;S.hopMax=Math.max(S.hopMax,S.hops);tone(220+S.hops*40,520+S.hops*60,.12,.08,'triangle');}
  else{S.hops=0;SND.step(true);}}
 function parkFinish(){S.pk.done=true;S.slide=null;S.pk.finalT=S.srT;if(PK.def.finale){S.pk.fin={t:0,stage:0};for(const h of PK.horde)h.m.visible=false;hudVis(false);$('srt').style.display='none';return;}parkFinishCard();}
-function parkFinishCard(){const t=S.pk.finalT??S.srT,best=bestPK(),rec=best==null||t<best;if(rec){LS.set(PK.def.key,t);victory();}
+function parkFinishCard(){const t=S.pk.finalT??S.srT,best=bestPK(),rec=best==null||t<best;ghostSave(rec);if(rec){LS.set(PK.def.key,t);victory();}
  if(document.pointerLockElement===canvas){ignoreUnlock=true;try{document.exitPointerLock();}catch(e){}}SND.pick();
  showCard('<b>'+PK.def.name+'</b><span>'+fmt(t)+'</span>'+(rec?'<em>¡NUEVO RÉCORD!</em>':'<em>Récord: '+fmt(best)+'</em>')+
   '<div class="st"><span style="all:unset">'+(PK.def.noCP?'Intentos':PK.def.fall?'Muertes':'Caídas')+'</span><i>'+(PK.def.noCP?S.pk.falls+1:S.pk.falls)+'</i><span style="all:unset">Mejor cadena de bunny hop</span><i>'+S.hopMax+' saltos</i></div>');}
@@ -2499,14 +2523,14 @@ function freePre(dt){const F=S.F,fx=-Math.sin(S.yaw)*Math.cos(S.pitch),fy=Math.s
 function freePost(){const F=S.F;if(S.dlc==='park'&&Math.hypot(S.x-F.x,S.z-F.z)>8){F.x=S.x;F.y=S.y+.5;F.z=S.z;}S.x=F.x;S.y=F.y;S.z=F.z;S.vel={x:0,z:0};S.vy=0;S.air=true;S.apex=S.y;S.grab=0;if(S.pk){S.pk.fallT=0;}camera.position.set(F.x,F.y+1.55,F.z);camera.rotation.set(S.pitch,S.yaw,0);}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;try{phoneTick();}catch(e){}
  menuMusic(dt,S.mode==='menu');srMusic(S.speed&&S.mode==='play');arMusic(S.dlc==='arena'&&S.mode==='play');if(S.mode!=='play'&&AMB.breathG&&AC)AMB.breathG.gain.setTargetAtTime(0,AC.currentTime,.1);
- if(S.mode==='play'){if(S.free)freePre(dt);(S.dlc==='park'?parkUpdate:S.dlc==='ruin'?ruinUpdate:S.dlc==='arena'?arenaUpdate:S.dlc==='hunt'?huntUpdate:update)(dt);if(S.free)freePost();}
+ if(S.mode==='play'){if(S.free)freePre(dt);(S.dlc==='park'?parkUpdate:S.dlc==='ruin'?ruinUpdate:S.dlc==='arena'?arenaUpdate:S.dlc==='hunt'?huntUpdate:update)(dt);if(S.free)freePost();try{ghostTick(dt);}catch(e){}}
  else if(S.mode==='cine'){S.time+=dt;cineUpdate(dt);}
- else if(S.mode==='menu'){camera.position.set(0,1.55,3);camera.rotation.set(0,Math.sin(now/4000)*.05,0);}
+ else if(S.mode==='menu'){ghostOff();camera.position.set(0,1.55,3);camera.rotation.set(0,Math.sin(now/4000)*.05,0);}
  {const pk=S.dlc==='park'&&S.mode!=='menu';post.uniforms.sat.value=pk?(PK.def.sat||1.1):.6;if(document.body.classList.contains('bright')!==pk)document.body.classList.toggle('bright',pk);post.uniforms.vmin.value=pk?(PK.def.vmin||.7):.18;}
  if(S.mode==='menu')drawMenu3D(now);else render();
  if(!S.test)requestAnimationFrame(loop);}
 applyDay();newGame();openMenu('title');window.__initA=initAudio;requestAnimationFrame(loop);
-window.__T={setV(a,g){AVAL_V=a;GIANT_V=g;},get AR_(){return AR;},AR,arena(){arenaStart();},probe(x,z,y){return topAt(x,z,y)[0];},camYaw(){return camera.rotation.y;},get PK(){return PK;},COURSES,RU,park(id){parkStart(id||'setas');},ruin(){ruinStart();},rfire(){ruinFire();},ruse(){ruinUse();},rend(n){ruinEnd(n);},pause(){openMenu('pause');},jump(){jumpKey();},realEnd(n){startEnding(n);},srm(){return SRM&&{p:SRM.paused,t:SRM.currentTime,g:SRG&&SRG.gain.value};},speed(){startSpeed();},slide(){slide();},card(){cardDone();},day(v){OPTS.day=v;applyDay();},LES,JG,sc(){return S.sc;},chorus(){chorus();},logros(){return LOGROS.slice();},clearLogros(){LOGROS=[];LS.set('raices.logros',LOGROS);},paleH(){PALE.mesh.geometry.computeBoundingBox();return PALE.mesh.geometry.boundingBox.max.y;},paleLookTest(){return PALE.hs;},PALE,STORM,egg(k){if(k==='inv'){const g=POOL.find(p=>!p.active);activate(g,S.x-Math.sin(S.yaw)*6,S.z-Math.cos(S.yaw)*6,true);g.frozenUntil=1e9;}if(k==='pale'){PALE.done=false;S.forcePale=true;}if(k==='storm')S.forceStorm=true;if(k==='ginv'){S.forceGiant=true;S.forceInv=true;}},sky(){return skyClear(giantSpot());},OPTS,calib(v){CALIB=v;},cont(){continueGame();},hasSave,G:GIANT,giant(){S.forceGiant=true;},audio(){return {ok:!!GBUF,dur:GBUF&&GBUF.duration,ctx:!!AC};},voice(k){giggle(fakeG(S.x+2,S.z),1,true,k);},solo(){deactivateAll();S.mp=0;S.assembled=false;S.cp3=0;POOL.forEach(g=>g.frozenUntil=0);},use(){useKey();},inter(){return INTER&&INTER.text;},active(){return ACTIVE;},M:MCH,face(x,z,tx,tz,p=0){S.x=x;S.z=z;S.yaw=Math.atan2(-(tx-x),-(tz-z));S.pitch=p;},S,POOL,LAMPS,CINE,LOCS,PIECES,FOUND,step(n,dt=1/30){S.test=true;for(let i=0;i<n;i++){if(S.mode==='play'){if(S.free)freePre(dt);(S.dlc==='park'?parkUpdate:S.dlc==='ruin'?ruinUpdate:S.dlc==='arena'?arenaUpdate:S.dlc==='hunt'?huntUpdate:update)(dt);if(S.free)freePost();}else if(S.mode==='cine'){S.time+=dt;cineUpdate(dt);}}render();},
+window.__T={get GH(){return GH;},setV(a,g){AVAL_V=a;GIANT_V=g;},get AR_(){return AR;},AR,arena(){arenaStart();},probe(x,z,y){return topAt(x,z,y)[0];},camYaw(){return camera.rotation.y;},get PK(){return PK;},COURSES,RU,park(id){parkStart(id||'setas');},ruin(){ruinStart();},rfire(){ruinFire();},ruse(){ruinUse();},rend(n){ruinEnd(n);},pause(){openMenu('pause');},jump(){jumpKey();},realEnd(n){startEnding(n);},srm(){return SRM&&{p:SRM.paused,t:SRM.currentTime,g:SRG&&SRG.gain.value};},speed(){startSpeed();},slide(){slide();},card(){cardDone();},day(v){OPTS.day=v;applyDay();},LES,JG,sc(){return S.sc;},chorus(){chorus();},logros(){return LOGROS.slice();},clearLogros(){LOGROS=[];LS.set('raices.logros',LOGROS);},paleH(){PALE.mesh.geometry.computeBoundingBox();return PALE.mesh.geometry.boundingBox.max.y;},paleLookTest(){return PALE.hs;},PALE,STORM,egg(k){if(k==='inv'){const g=POOL.find(p=>!p.active);activate(g,S.x-Math.sin(S.yaw)*6,S.z-Math.cos(S.yaw)*6,true);g.frozenUntil=1e9;}if(k==='pale'){PALE.done=false;S.forcePale=true;}if(k==='storm')S.forceStorm=true;if(k==='ginv'){S.forceGiant=true;S.forceInv=true;}},sky(){return skyClear(giantSpot());},OPTS,calib(v){CALIB=v;},cont(){continueGame();},hasSave,G:GIANT,giant(){S.forceGiant=true;},audio(){return {ok:!!GBUF,dur:GBUF&&GBUF.duration,ctx:!!AC};},voice(k){giggle(fakeG(S.x+2,S.z),1,true,k);},solo(){deactivateAll();S.mp=0;S.assembled=false;S.cp3=0;POOL.forEach(g=>g.frozenUntil=0);},use(){useKey();},inter(){return INTER&&INTER.text;},active(){return ACTIVE;},M:MCH,face(x,z,tx,tz,p=0){S.x=x;S.z=z;S.yaw=Math.atan2(-(tx-x),-(tz-z));S.pitch=p;},S,POOL,LAMPS,CINE,LOCS,PIECES,FOUND,step(n,dt=1/30){S.test=true;for(let i=0;i<n;i++){if(S.mode==='play'){if(S.free)freePre(dt);(S.dlc==='park'?parkUpdate:S.dlc==='ruin'?ruinUpdate:S.dlc==='arena'?arenaUpdate:S.dlc==='hunt'?huntUpdate:update)(dt);if(S.free)freePost();try{ghostTick(dt);}catch(e){}}else if(S.mode==='cine'){S.time+=dt;cineUpdate(dt);}}render();},
  view(x,z,yaw,pitch=0){S.x=x;S.z=z;S.yaw=yaw;S.pitch=pitch;},play(){S.test=true;newGame();S.started=true;$('menu').classList.add('off');S.mode='play';hudVis(true);},
  ending(n){S.test=true;startEnding(n,true);},menu(c,f){FAKE=c;FONDO=f;openMenu('title');drawMenu3D(3000);},goTo};
 }
