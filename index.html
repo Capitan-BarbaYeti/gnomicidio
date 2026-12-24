@@ -107,7 +107,7 @@ body.bright #hud,body.bright #obj,body.bright #msg,body.bright #srt,body.bright 
 #big.ready small.cont{opacity:1}
 #srt{position:fixed;z-index:3;right:18px;bottom:14px;font:clamp(14px,2vw,20px) 'Press Start 2P',monospace;color:var(--yel);text-shadow:0 0 6px #000;pointer-events:none;display:none}
 #note{inset:0;display:none;place-items:center;z-index:7;background:rgba(0,0,0,.6);pointer-events:auto}
-#note div{max-width:520px;margin:16px;background:#cbbf9f;color:#2b2318;padding:26px 30px;font-size:25px;line-height:1.25;box-shadow:6px 6px 0 #000}
+#note div{max-width:600px;max-height:88vh;overflow:auto;margin:16px;background:#cbbf9f;color:#2b2318;padding:24px 30px;font-size:clamp(17px,2.9vh,24px);line-height:1.22;box-shadow:6px 6px 0 #000}
 #note small{display:block;margin-top:16px;color:#6b5d45;font-size:19px}
 #start{left:50%;top:64%;transform:translateX(-50%);width:220px;height:10px;border:1px solid #5b554b;display:none}
 #start i{display:block;height:100%;background:#b9a67a}
@@ -135,7 +135,7 @@ body.bright #hud,body.bright #obj,body.bright #msg,body.bright #srt,body.bright 
 <div id="mapa"><div id="mapwrap"><img src="mapa.jpg" alt="Mapa"><div id="mapme"></div></div></div>
 <div id="note"><div><span id="noteTxt"></span><small>E o clic para seguir</small></div></div>
 <div id="admin">
-<h3>MENÚ DE ADMINISTRADOR (TEMPORAL)</h3>
+<h3>MENÚ DE ADMINISTRADOR</h3>
 <div class="row"><button data-a="close">Volver al juego</button><button data-a="title">Ir al menú principal</button></div>
 <h3>VER CINEMÁTICAS</h3><div class="row" id="admEnd"></div>
 <h3>IR A UNA ZONA</h3><div class="row" id="admGo"></div>
@@ -643,12 +643,12 @@ const CARP=[{name:'la batería',lamp:'cabA'},{name:'la llave',lamp:'cabB'},{name
  else{box(.3,.38,.16,LM(0x8a1a10),0,.19,0,g);box(.16,.05,.04,MAT.dark,0,.41,0,g);}
  g.position.set(x,.15,z);scene.add(g);return{...c,i,x,z,mesh:g};});
 const NOTES=[
- 'Si lees esto, no apagues la luz. Los de gorro rojo no se mueven mientras los alumbras. La furgoneta del guarda sigue en la carretera del sur. Le quité la batería, la llave y el bidón y los dejé en las tres cabañas.',
- 'Contamos treinta y dos en el jardín de los Ferrer. Al día siguiente había treinta y tres. Nadie había comprado ninguno.',
- 'Marta salió a por leña sin linterna. Esta mañana hay uno nuevo junto al aserradero. Tiene la nariz torcida, como ella.',
- 'La central se construyó para quemar las raíces del bosque. Desmontamos diez piezas y las escondimos para que nadie la encendiera. Ya no sé si hicimos bien.',
- 'No son estatuas. Son lo que queda de los que se perdieron. Debajo de la pintura hay piel.',
- 'Se ríen cuando están cerca. Si oyes la risa por detrás, no te gires sin luz.',
+ '<b>Lee esto antes de dar un paso.</b><br><br><b>TODOS los gnomos te atacan</b>, da igual el color del gorro: rojo, azul o el que sea.<br><br>Se mueven aunque los mires. <b>Solo se quedan quietos mientras les da la luz de la linterna</b> [F]. En cuanto dejas de alumbrarlos, vuelven a andar.<br><br>Junto a las farolas y las casas con luz no se acercan: ahí estás a salvo.<br><br>Si te agarran, pulsa <b>[E] muchas veces seguidas</b> para soltarte.<br><br>La furgoneta del guarda está en la carretera del sur. Le quité la batería, la llave y el bidón y los escondí en las tres cabañas.',
+ '<b>La linterna gasta pilas.</b> Hay pilas tiradas junto a los caminos: cógelas siempre que las veas.<br><br>Si varios se te echan encima, usa un <b>fogonazo</b> [Q]: ciega a todos los que tengas cerca durante unos segundos. Hay pocos, guárdalos para cuando no haya otra salida.<br><br>Contamos treinta y dos en el jardín de los Ferrer. Al día siguiente había treinta y tres.',
+ '<b>Se ríen cuando están cerca.</b> Cuanto más fuerte oyes la risa, más cerca tienes a uno.<br><br>Si la oyes detrás de ti, date la vuelta <b>con la linterna encendida</b>.<br><br>Marta salió a por leña sin linterna. Esta mañana hay uno nuevo junto al aserradero. Tiene la nariz torcida, como ella.',
+ 'La central se construyó para quemar las raíces del bosque. Desmontamos <b>diez piezas</b> y las escondimos por el bosque. Para encenderla hay que llevarlas todas a la central.<br><br>Cuidado: <b>cada pieza que coges despierta a más gnomos.</b><br><br>El mapa [M] ayuda a no perderse.',
+ '<b>A veces aparece uno ENORME</b> entre los árboles. Cuando sale, la linterna y todas las luces se apagan, y los pequeños siguen andando a oscuras.<br><br>No huyas: <b>míralo fijamente unos segundos y se irá.</b> Entonces vuelve la luz.<br><br>No son estatuas. Son lo que queda de los que se perdieron. Debajo de la pintura hay piel.',
+ '<b>Hay algo que no es un gnomo.</b> Alto, pálido, con chaqueta azul y la cabeza torcida.<br><br>Si lo ves, <b>NO le quites la vista de encima.</b> En cuanto le das la espalda, viene a por ti.<br><br>Acércate a él sin dejar de mirarlo y acabará desapareciendo.',
  'Viven bajo las setas grandes, al noroeste. Algunas noches les oigo cantar.',
  'El pozo viejo del sureste no tiene fondo. Lo que cae no vuelve. Le dejamos la luz encendida para que ellos no se acerquen.',
  'Al que se les entrega vacío, sin luz y sin nada, no lo convierten. Lo adoran.',
@@ -1086,6 +1086,7 @@ function panel(which){const l=$('mlist'),p=$('panel');l.innerHTML='';msel=0;CALI
  if(which==='opt'){p.innerHTML='<h2>OPCIONES</h2><div class="srow"><span>Brillo</span><button class="chip" id="calibBtn">Ajustar con los gnomos</button></div>'+
    SLIDERS.map(([k,t,a,b,st])=>`<label class="srow"><span>${t} <b id="v_${k}">${pct(k,OPTS[k])}</b></span><input type="range" id="r_${k}" min="${a}" max="${b}" step="${st}" value="${OPTS[k]}"></label>`).join('')+
    '<div class="srow"><span>Modo para personas sensibles <b>'+(OPTS.day?'(de día)':'')+'</b></span><div class="chips"><button class="chip'+(OPTS.day?'':' on')+'" data-day="0">Desactivado</button><button class="chip'+(OPTS.day?' on':'')+'" data-day="1">Activado</button></div></div>'+
+   '<div class="srow"><span>Panel táctil</span><div style="display:grid;grid-template-columns:repeat(3,30px);gap:5px">'+[0,1,2,3,4,5,6,7,8].map(i=>`<button class="chip" data-tp="${i}" style="width:30px;height:30px;padding:0;min-width:0"></button>`).join('')+'</div></div>'+
    '<div class="srow"><span>Teléfono</span><div class="chips">'+[[0,'Desactivado'],['joy','Joystick'],['pad','Cruceta']].map(([v,t])=>`<button class="chip${OPTS.phone===v?' on':''}" data-ph="${v}">${t}</button>`).join('')+'</div></div>'+
    '<div class="srow"><span>Resolución</span><div class="chips">'+[[180,'Baja'],[230,'Media'],[320,'Alta']].map(([v,t])=>`<button class="chip${OPTS.res===v?' on':''}" data-res="${v}">${t}</button>`).join('')+'</div></div>';
   SLIDERS.forEach(([k])=>{const r=$('r_'+k);r.oninput=()=>{setOpt(k,+r.value);$('v_'+k).textContent=pct(k,+r.value);};});
@@ -1223,13 +1224,13 @@ document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElemen
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement!==canvas||S.mode!=='play')return;S.yaw-=e.movementX*.0022*OPTS.sens;S.pitch=Math.max(-1.35,Math.min(1.35,S.pitch-e.movementY*.0022*OPTS.sens));});
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyV'&&S.replay&&S.mode==='play'){S.replay.third=!S.replay.third;return;}
  if(S.mode==='card'&&S.cardAt&&performance.now()>S.cardAt){cardDone();return;}
- if(e.code==='F2'||e.code==='Backquote'){e.preventDefault();toggleAdmin();return;}
+ if((e.code==='F2'||e.code==='Backquote')&&ADMOK){e.preventDefault();toggleAdmin();return;}
  if(S.mode==='menu'){const l=[...$('mlist').children,...$('panel').querySelectorAll('.opt')];if(!l.length)return;
   if(e.code==='ArrowDown'||e.code==='ArrowUp'){msel=(msel+(e.code==='ArrowDown'?1:-1)+l.length)%l.length;l.forEach((c,j)=>c.classList.toggle('sel',j===msel));e.preventDefault();}
   if(e.code==='Enter'){l[msel]?.click();e.preventDefault();}return;}
  if(S.mode==='read'){if(e.code==='KeyE'||e.code==='Enter'||e.code==='Space')closeNote();return;}
  if(S.mode!=='play')return;
- if(e.code==='KeyO'){toggleFree();return;}
+ if(e.code==='KeyO'&&ADMOK){toggleFree();return;}
  if(e.code==='KeyF'&&!S.dlc&&MOD().smoke&&S.mode==='play'){if((S.smokeT||0)>0){say('Ya te estás fumando uno.',1.2);return;}if((S.cigs||0)<=0){say('No te quedan Gnolboro. Busca cajas por el bosque.',2);return;}S.cigs--;S.smokeT=25;S.smokeLit=0;nz(.06,.25,'highpass',3000);nz(.5,.18,'bandpass',600,.12);say('Te enciendes un Gnolboro. A correr.',2);return;}
  if(e.code==='KeyF'){if(!S.dlc&&MOD().torch===false){say('Sin linterna con la visión nocturna',1.5);S.torchOn=false;}else S.torchOn=!S.torchOn;SND.click();}
  if(e.code==='KeyQ'){if(S.dlc==='ruin')ruinFlash();else if(S.dlc==='arena')arenaFlash();else if(!S.dlc)doFlash();}
@@ -1287,7 +1288,7 @@ function interactions(){
  for(const it of ITEMS)if(!it.taken&&d2(it.x,it.z)<1.9)c.push([d2(it.x,it.z),it.type==='pila'?'Coger pilas':'Coger carga de fogonazo',()=>{it.taken=true;it.mesh.visible=false;SND.pick();if(it.type==='pila'){S.battery=Math.min(100,S.battery+45);say('Pilas. La linterna aguantará un poco más.',2.5);}else{S.charges=Math.min(5,S.charges+(MOD().flash>1?2:1));say('Una carga de fogonazo.',2.5);}}]);
  for(const p of PIECES)if(!S.mtaken[p.i]&&d2(p.x,p.z)<2.3)c.push([d2(p.x,p.z),'Coger '+p.name,()=>{S.mtaken[p.i]=true;S.mp++;saveGame();if(S.speed){p.mesh.visible=false;SND.pick();if(S.mp>=3){speedFinish();return;}say(`Pieza ${S.mp}/3 · ${fmt(S.srT)}`,3);return;}if(S.mp===5&&!S.sc.chorus){S.sc.chorus=true;chorus();}p.mesh.visible=false;SND.pick();say(`Tienes ${p.name}. Piezas: ${S.mp}/10.`+(S.mp===10?' Llévalas a la central.':' Algo se ríe a lo lejos.'),4);}]);
  for(const p of CARP)if(!S.ctaken[p.i]&&d2(p.x,p.z)<2)c.push([d2(p.x,p.z),'Coger '+p.name,()=>{S.ctaken[p.i]=true;S.cp3++;saveGame();if(p.i===1&&!S.sc.key){S.sc.key=true;setTimeout(()=>knock(LAMPS.find(l=>l.k==='cabB')),1200);S.sc.doorPending=S.time+2.6;}p.mesh.visible=false;SND.pick();say(`Tienes ${p.name} de la furgoneta (${S.cp3}/3).`+(S.cp3===3?' Ya puedes arrancarla.':''),4);}]);
- for(const n of NOTEOBJ)if(!S.ntaken[n.i]&&d2(n.x,n.z)<1.8)c.push([d2(n.x,n.z),'Leer la nota',()=>{S.ntaken[n.i]=true;S.nn++;saveGame();n.mesh.visible=false;$('noteTxt').textContent=n.text;$('note').style.display='grid';S.mode='read';SND.click();}]);
+ for(const n of NOTEOBJ)if(!S.ntaken[n.i]&&d2(n.x,n.z)<1.8)c.push([d2(n.x,n.z),'Leer la nota',()=>{S.ntaken[n.i]=true;S.nn++;saveGame();n.mesh.visible=false;$('noteTxt').innerHTML=n.text;$('note').style.display='grid';S.mode='read';SND.click();}]);
  if(!S.thrown){const dm=d2(MCH.lx,MCH.lz);
   if(S.mp===10&&!S.assembled&&dm<3.5)c.push([dm,'Montar las piezas en la máquina',()=>{S.assembled=true;S.mp=0;MCH.slots.forEach(s=>s.visible=true);saveGame();SND.pick();say('La máquina está lista. Solo falta bajar la palanca.',4);}]);
   if(S.assembled&&dm<2.6)c.push([dm,'Bajar la palanca',()=>startEnding(1)]);
@@ -1736,6 +1737,10 @@ function cineUpdate(dt){CINE.t+=dt;CINES[CINE.n].up(CINE.t,dt);if(OPTS.day){scen
 
 /* ================= ADMIN ================= */
 const ADM={open:false,prev:'menu'};
+// El menú de administrador está oculto: se abre con la combinación secreta del panel táctil de Opciones (solo dura hasta cerrar el juego)
+let ADMOK=false;const TPSEQ=[2,2,4,8,8,4,2,1];let TPBUF=[];
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tp]');if(!b)return;const k=+b.dataset.tp;SND.click();b.style.background='#fff3';setTimeout(()=>b.style.background='',120);
+ TPBUF.push(k);if(TPBUF.length>TPSEQ.length)TPBUF.shift();if(TPBUF.join()===TPSEQ.join()){TPBUF=[];ADMOK=true;if(!ADM.open)toggleAdmin();}});
 function toggleAdmin(){if(S.mode==='cine'||S.mode==='card')return;ADM.open=!ADM.open;$('admin').style.display=ADM.open?'block':'none';
  if(ADM.open){ADM.prev=S.mode;if(S.mode==='play'||S.mode==='read'){if(document.pointerLockElement===canvas){ignoreUnlock=true;try{document.exitPointerLock();}catch(e){}}S.mode='admin';}buildAdmin();}else closeAdmin();}
 function closeAdmin(){ADM.open=false;$('admin').style.display='none';if(S.mode==='admin'){S.mode='play';lock();}}
