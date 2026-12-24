@@ -1738,7 +1738,7 @@ function cineUpdate(dt){CINE.t+=dt;CINES[CINE.n].up(CINE.t,dt);if(OPTS.day){scen
 /* ================= ADMIN ================= */
 const ADM={open:false,prev:'menu'};
 // El menú de administrador está oculto: se abre con la combinación secreta del panel táctil de Opciones (solo dura hasta cerrar el juego)
-let ADMOK=false;const TPSEQ=[2,2,4,8,8,4,2,1];let TPBUF=[];
+let ADMOK=false;const TPSEQ=[2,2,5,8,8,5,2,1];let TPBUF=[];
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tp]');if(!b)return;const k=+b.dataset.tp;SND.click();b.style.background='#fff3';setTimeout(()=>b.style.background='',120);
  TPBUF.push(k);if(TPBUF.length>TPSEQ.length)TPBUF.shift();if(TPBUF.join()===TPSEQ.join()){TPBUF=[];ADMOK=true;if(!ADM.open)toggleAdmin();}});
 function toggleAdmin(){if(S.mode==='cine'||S.mode==='card')return;ADM.open=!ADM.open;$('admin').style.display=ADM.open?'block':'none';
