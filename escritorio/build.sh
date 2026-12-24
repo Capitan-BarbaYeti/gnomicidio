@@ -18,5 +18,5 @@ sed -i '/<link rel="preconnect"[^>]*>/d' app/index.html
 sed -i 's#https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js#./lib/three/three.module.min.js#; s#https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/#./lib/three/addons/#; s#<link href="https://fonts.googleapis.com[^>]*>#<link href="fonts/fonts.css" rel="stylesheet">#' app/index.html
 if grep -q "https://" app/index.html; then grep -o "https://[^\"' ]*" app/index.html | sort -u; fi
 rm -rf out && npx @electron/packager . Gnomicidio --platform=win32 --arch=x64 --out=out --overwrite --asar --app-copyright="CBY Studios" \
-  --ignore='^/out' --ignore='^/build.sh' --ignore='^/icono' --ignore='^/node_modules/(three|@fontsource|resedit|@electron)' --ignore='^/prueba'
+  --ignore='^/out' --ignore='^/build.sh' --ignore='^/icono' --ignore='^/node_modules/(three|@fontsource|resedit|@electron)' --ignore='^/prueba' --ignore='\.zip$' --ignore='^/smoke' --ignore='^/menu' --ignore='^/seticon'
 node seticon.js out/Gnomicidio-win32-x64/Gnomicidio.exe icono.ico
