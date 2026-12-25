@@ -2712,7 +2712,7 @@ const sBase=(f,x,y)=>f*SM.FH+(f===4&&y<=4?-.9:0);
   const rf=new THREE.Mesh(new THREE.ConeGeometry(2,1.4,4),LM(0x5a2a1a));rf.position.set(bx,b0+3.9,bz);rf.rotation.y=Math.PI/4;sc.add(rf);
   SM.bell=new THREE.Mesh(new THREE.CylinderGeometry(.25,.6,.9,12,1,true),new THREE.MeshLambertMaterial({color:0x8a6a2a,side:THREE.DoubleSide}));SM.bell.position.set(bx,b0+2.6,bz);sc.add(SM.bell);SM.bellP={x:bx,z:bz};}
  // bloque bajo la terraza (para que no flote)
- {const x0=swx(0)-T/2,x1=swx(13)+T/2,z0=swz(0)-T/2,z1=swz(5)-T/2,h=4*SM.FH-.9-SM.FH;const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,h,z1-z0),LM(0xa8a090));m.position.set((x0+x1)/2,SM.FH+h/2,(z0+z1)/2);sc.add(m);}
+ {const x0=swx(0)-T/2,x1=swx(13)+T/2,z0=swz(0)-T/2,z1=swz(5)-T/2,h=4*SM.FH-.9-SM.FH-.06;const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,h,z1-z0),LM(0xa8a090));m.position.set((x0+x1)/2,SM.FH+h/2,(z0+z1)/2);sc.add(m);}
  /* exterior: aparcamiento, verja con letras, carretera, peajes, barranco y ciudad */
  {const ex=swx(W)+2;const gnd=new THREE.Mesh(new THREE.PlaneGeometry(60,200).rotateX(-Math.PI/2),LM(0x26282a));gnd.position.set(ex+28,-.02,0);sc.add(gnd);
   
