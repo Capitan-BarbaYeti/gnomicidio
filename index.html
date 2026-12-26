@@ -2094,6 +2094,37 @@ function buildTunnels(K){const P=K.pl;K.tuns=[];
   const pm=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.6,.5,20),new THREE.MeshLambertMaterial({color:z==='gigante'?0x3a7cff:0xffd23a,emissive:z==='gigante'?0x10306a:0x6a4a00}));pm.position.set(px,H+.05,pz);sc.add(pm);}
  K.lavaMass=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:0xff6a18,fog:false}));K.lavaMass.visible=false;K.scene.add(K.lavaMass);}
 buildTunnels(COURSES.maestro);
+/* ---- Pálidos gigantes que bailan al fondo al morir en un speedrun (solo bailan; hasta 5 por sección) ---- */
+const PD={list:[],seg:null,beat:0};
+function pdMake(){const M=c=>new THREE.MeshLambertMaterial({color:c,fog:false}),SK=M(0xdcd6cc),JK=M(0x2c4a86),PN=M(0x23232a),HT=M(0x8a1a14),BT=M(0x1a1a1a);
+ const g=new THREE.Group(),P=(par,x,y,z)=>{const o=new THREE.Object3D();o.position.set(x,y,z);par.add(o);return o;};
+ const limb=(par,r0,r1,L,m)=>{par.add(new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,L,8).translate(0,-L/2,0),m));par.add(new THREE.Mesh(new THREE.SphereGeometry(r0,8,6),m));};
+ const hips=P(g,0,1.02,0);hips.add(new THREE.Mesh(new THREE.BoxGeometry(.34,.18,.2),PN));const legs=[];
+ for(const sd of[-1,1]){const th=P(hips,.1*sd,-.04,0);limb(th,.075,.06,.5,PN);const kn=P(th,0,-.5,0);limb(kn,.06,.05,.48,PN);const ft=new THREE.Mesh(new THREE.BoxGeometry(.13,.08,.26).translate(0,-.5,.05),BT);kn.add(ft);legs.push([th,kn]);}
+ const torso=P(hips,0,.06,0);torso.add(new THREE.Mesh(new THREE.CylinderGeometry(.17,.2,.62,10).translate(0,.31,0),JK));torso.add(new THREE.Mesh(new THREE.CylinderGeometry(.21,.23,.18,10).translate(0,-.02,0),JK));
+ const arms=[];for(const sd of[-1,1]){const sh=P(torso,.21*sd,.56,0);limb(sh,.065,.055,.36,JK);const el=P(sh,0,-.36,0);limb(el,.05,.045,.34,SK);el.add(new THREE.Mesh(new THREE.SphereGeometry(.06,6,5).translate(0,-.37,0),SK));arms.push([sh,el]);}
+ const neck=P(torso,0,.66,0);neck.add(new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,.14,6).translate(0,.07,0),SK));const head=P(neck,0,.16,0);head.add(new THREE.Mesh(new THREE.SphereGeometry(.17,12,10).scale(.95,1.15,1).translate(0,.14,0),SK));
+ for(const sd of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.025,6,4),new THREE.MeshBasicMaterial({color:0x0a0a0a,fog:false}));e.position.set(sd*.06,.17,.155);head.add(e);}
+ const hat=new THREE.Mesh(new THREE.ConeGeometry(.17,.55,10).translate(0,.52,0),HT);head.add(hat);
+ return {g,j:{hips,legs,torso,arms,neck,head}};}
+
+const pdSeg=()=>PK.def.zones?(PK.pl[S.pk.last]?.zone||''):PK.def.id;
+const pdChance=()=>{const z=PK.def.zones?pdSeg():PK.def.id;return ['setas','mar','lava','volcan'].includes(z)?.1:.01;};
+function pdClear(){for(const d of PD.list)d.g.parent&&d.g.parent.remove(d.g);PD.list=[];}
+function pdStart(){if(PD.seg!==pdSeg()){pdClear();PD.seg=pdSeg();}if(PD.list.length>=5)return;const d=pdMake();PK.scene.add(d.g);
+ const k=PD.list.length,offs=[0,-.42,.42,-.8,.8],a=S.yaw+offs[k]+R(-.06,.06),dist=R(62,78);
+ d.g.position.set(S.x-Math.sin(a)*dist,S.y-27,S.z-Math.cos(a)*dist);d.g.rotation.y=Math.atan2(S.x-d.g.position.x,S.z-d.g.position.z);d.g.scale.setScalar(21);d.ph=R(0,2);PD.list.push(d);
+ say(PD.list.length===1?'...':'',1);}
+function pdTick(dt){if(!PD.list.length)return;if(PD.seg!==pdSeg()){pdClear();return;}const w=Math.PI*2/1.83;
+ for(const d of PD.list){const t=S.time+d.ph,J=d.j,s=Math.sin(t*w),c=Math.cos(t*w),b=Math.abs(Math.sin(t*w*2));
+  J.hips.position.y=1.02-b*.06;J.hips.rotation.z=s*.08;J.hips.rotation.y=s*.12;
+  J.legs[0][0].rotation.z=-.28;J.legs[1][0].rotation.z=.28;J.legs[0][0].rotation.x=-.15-b*.25;J.legs[1][0].rotation.x=-.15-b*.25;J.legs[0][1].rotation.x=.3+b*.5;J.legs[1][1].rotation.x=.3+b*.5;
+  J.torso.rotation.z=-s*.12;J.torso.rotation.y=-s*.18;J.torso.rotation.x=.05+b*.06;
+  const up=s>0,L=J.arms[0],Rr=J.arms[1];L[0].rotation.set(up?-2.3:-1.35,0,up?.35:.9);L[1].rotation.set(up?-1.9:-1.5,0,0);Rr[0].rotation.set(up?-1.35:-2.3,0,up?-.9:-.35);Rr[1].rotation.set(up?-1.5:-1.9,0,0);
+  J.neck.rotation.z=.35+s*.15;J.neck.rotation.x=-b*.12;J.head.rotation.y=c*.2;}
+ PD.beat-=dt;if(PD.beat<=0){PD.beat=1.83/4;const v=.03+PD.list.length*.01;tone(70,45,.18,v,'sine');if(Math.floor(S.time/(1.83/4))%2)nz(.08,v*.5,'highpass',1800);}}
+function pdOff(){pdClear();PD.seg=null;}
+
 /* ---- volcán: la "seta sorpresa" (caer bajo la segunda seta = 999 m de caída) ---- */
 function buildDeep(K){const P=K.pl,nodes=P.filter(p=>p.zone==='volcan'&&p.kind==='c'&&!p.dead);const s2=nodes[2];if(!s2)return;
  const sc=K.scene,bx=s2.x,bz=s2.z,fy=s2.h-999;K.deep={s2,bx,bz,fy};
@@ -2144,7 +2175,7 @@ function tunReset(){S.pk.tunT=null;S.pk.tunG=null;S.pk.launch=null;S.pk.viaTun=f
 
 let PK=COURSES.setas;
 const bestPK=(id)=>LS.get(COURSE_DEFS[id||PK.def.id].key,null);
-function parkStart(id){S.replay=null;if(typeof id!=='string')id=PK.def.id;PK=COURSES[id];initAudio();if(SRM){SRM.pause();SRM.currentTime=0;}newGame();S.started=true;S.dlc='park';S.speed=true;ghostBegin();CUR=PK.scene;dlcHud('park');
+function parkStart(id){S.replay=null;pdOff();if(typeof id!=='string')id=PK.def.id;PK=COURSES[id];initAudio();if(SRM){SRM.pause();SRM.currentTime=0;}newGame();S.started=true;S.dlc='park';S.speed=true;ghostBegin();CUR=PK.scene;dlcHud('park');
  S.pk={cp:0,cpTime:0,last:0,falls:0,fallT:0,done:false,deaths:0,lavaY:PK.def.lava?PK.pl[0].h-PK.def.lava.below:-999};const p=PK.pl[0];S.x=p.x;S.z=p.z;S.y=p.h;S.apex=p.h;S.yaw=PK.startYaw;S.pitch=-.1;play();say(PK.def.intro,6);}
 function pkH(p,x,z){if(p.kind==='c')return Math.hypot(x-p.x,z-p.z)<p.r+.22?p.h:null;const dx=x-p.x0,dz=z-p.z0,u=dx*p.ux+dz*p.uz,v=-dx*p.uz+dz*p.ux;if(u<-.15||u>p.L+.15||Math.abs(v)>p.w/2+.12)return null;return p.h0+(p.h1-p.h0)*Math.max(0,Math.min(1,u/p.L));}
 function topAt(x,z,y){let best=-1e9,bp=null;for(const p of PK.pl){const hh=pkH(p,x,z);if(hh===null||hh>y+.35||hh<=best)continue;best=hh;bp=p;}return [best,bp];}
@@ -2157,8 +2188,8 @@ function pkTouch(p){if(!p)return;if(p.tunnel){tunTouch(p);return true;}if(p.dead
  if(p.type==='b'){S.vy=PK.def.bounce||11.5;S.air=true;S.y+=.002;tone(180,720,.4,.16,'sine');nz(.25,.18,'lowpass',380);if(Math.hypot(S.vel.x,S.vel.z)<.1){const d=inDir();if(d){const sp=(keys.ShiftLeft||keys.ShiftRight)?5.2:3;S.vel={x:d.x*sp,z:d.z*sp};}}return true;}}
 function parkWalls(){for(const p of PK.pl){if(p.kind!=='c'||S.y>=p.h-.42)continue;const rad=(S.y>p.h-2.4?p.r*1.02:p.r*.36)+.3,dx=S.x-p.x,dz=S.z-p.z,d=Math.hypot(dx,dz);
  if(d<rad&&d>1e-4){const nx=dx/d,nz2=dz/d;S.x=p.x+nx*rad;S.z=p.z+nz2*rad;const vn=S.vel.x*nx+S.vel.z*nz2;if(vn<0){S.vel.x-=vn*nx;S.vel.z-=vn*nz2;}if(S.slide){S.slide=null;S.slideCD=.3;}}}}
-function parkRespawn(){S.pk.zone=null;S.pk.deep=null;if(PK.deepMesh)PK.deepMesh.forEach(m=>m.visible=false);if(PK.tuns)tunReset();if(PK.def.rewind){S.srT=S.pk.cpTime||0;S.srOn=false;}if(PK.def.noCP){S.pk.cp=0;S.srT=0;S.srOn=false;S.hopMax=0;if(PK.def.lava)S.pk.lavaY=PK.pl[0].h-PK.def.lava.below;say('Vuelta a empezar. El tiempo vuelve a cero.',2.2);}const p=PK.pl[S.pk.cp];S.x=p.x;S.z=p.z;S.y=p.h;S.apex=p.h;S.vel={x:0,z:0};S.vy=0;S.air=false;S.slide=null;S.spin=null;S.hops=0;S.dark=1;
- const w=pkWP(pkNext(p.i));S.yaw=Math.atan2(-(w[0]-p.x),-(w[1]-p.z));S.pitch=-.1;S.pk.last=p.i;}
+function parkRespawn(){const pdGo=Math.random()<pdChance()||S.pk.forceDance;S.pk.forceDance=0;S.pk.zone=null;S.pk.deep=null;if(PK.deepMesh)PK.deepMesh.forEach(m=>m.visible=false);if(PK.tuns)tunReset();if(PK.def.rewind){S.srT=S.pk.cpTime||0;S.srOn=false;}if(PK.def.noCP){S.pk.cp=0;S.srT=0;S.srOn=false;S.hopMax=0;if(PK.def.lava)S.pk.lavaY=PK.pl[0].h-PK.def.lava.below;say('Vuelta a empezar. El tiempo vuelve a cero.',2.2);}const p=PK.pl[S.pk.cp];S.x=p.x;S.z=p.z;S.y=p.h;S.apex=p.h;S.vel={x:0,z:0};S.vy=0;S.air=false;S.slide=null;S.spin=null;S.hops=0;S.dark=1;
+ const w=pkWP(pkNext(p.i));S.yaw=Math.atan2(-(w[0]-p.x),-(w[1]-p.z));S.pitch=-.1;S.pk.last=p.i;if(pdGo)pdStart();}
 function parkDie(msg){if(S.free)return;S.pk.fallT=.7;S.pk.falls++;S.slide=null;S.spin=null;if(msg){say(msg,2);nz(.3,.6,'lowpass',300);tone(90,40,.3,.4,'sawtooth');}giggle(fakeG(S.x+R(-3,3),S.z+R(-3,3),S.y),1,true,'tri');}
 function parkLand(p){if(!p)return;
  if(S.pk.fallLim&&S.apex-S.y>S.pk.fallLim&&p.type!=='soft'&&p.type!=='b'&&!p.tunnel){parkDie('¡Caída mortal!');return;}
@@ -2171,7 +2202,7 @@ function parkFinishCard(){const cut=!!S.pk.cut,key=PK.def.key+(cut?'.cut':''),t=
  if(document.pointerLockElement===canvas){ignoreUnlock=true;try{document.exitPointerLock();}catch(e){}}SND.pick();
  showCard('<b>'+PK.def.name+(cut?' · <span style="all:unset;color:#5aa8ff">CON ATAJOS</span>':'')+'</b><span'+(cut?' style="color:#5aa8ff"':'')+'>'+fmt(t)+'</span>'+(cut?'<em style="color:#9ac8ff">No cuenta para el récord normal</em>':'')+(rec?'<em>¡NUEVO RÉCORD!</em>':'<em>Récord: '+fmt(best)+'</em>')+
   '<div class="st"><span style="all:unset">'+(PK.def.noCP?'Intentos':PK.def.fall?'Muertes':'Caídas')+'</span><i>'+(PK.def.noCP?S.pk.falls+1:S.pk.falls)+'</i><span style="all:unset">Mejor cadena de bunny hop</span><i>'+S.hopMax+' saltos</i></div>');}
-function parkUpdate(dt){S.time+=dt;if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').style.opacity=0;}S.flash=Math.max(0,S.flash-dt*1.6);
+function parkUpdate(dt){S.time+=dt;pdTick(dt);if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').style.opacity=0;}S.flash=Math.max(0,S.flash-dt*1.6);
  if(S.pk.fin){maestroFinale(dt);listener();return;}
  if(S.pk.intro&&!S.pk.tp){const I=S.pk.intro;I.t+=dt;const ZN=PK.pl[S.pk.last]?.zone;let tx=S.x,tz=S.z,ty=S.y+4;
   if(ZN==='avalancha'&&PK.wave){const W=PK.wave;tx=W.a.x+W.ax*(S.pk.hd-4)+W.lx*W.sc0;tz=W.a.z+W.az*(S.pk.hd-4)+W.lz*W.sc0;ty=W.base+8;}else if(ZN==='gigante'){const G=PK.giant;tx=G.position.x;tz=G.position.z;ty=G.position.y+9;}
