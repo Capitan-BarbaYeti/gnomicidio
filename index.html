@@ -2100,13 +2100,13 @@ const PD={list:[],seg:null,beat:0};
 let PDF=null;function pdFrames(){if(PDF)return PDF;PDF=[];for(let f=0;f<12;f++){const ph=f/12*Math.PI*2,sn=Math.sin(ph),b=Math.abs(Math.sin(ph*2)),up=sn>0;
   PDF.push(buildPaleParts({merge:true,bob:b*.05,hry:sn*.12,hrz:sn*.08,th:[[-.15-b*.25,-.28],[-.15-b*.25,.28]],kn:[.3+b*.5,.3+b*.5],tor:[.12+b*.05,-sn*.18,-sn*.1],
    sh:[up?[-.95,0,.25]:[-.85,0,.75],up?[-.85,0,-.75]:[-.95,0,-.25]],el:[up?-2.1:-1.45,up?-1.45:-2.1],nk:[-.1-b*.1,.35+sn*.15]}).body);}return PDF;}
-function pdMake(){const F=pdFrames();const g=new THREE.Mesh(F[0],gnomeMat);return {g,j:null};}
+let PDM=null;function pdMake(){const F=pdFrames();if(!PDM)PDM=new THREE.MeshLambertMaterial({vertexColors:true,fog:false});const bg=PK.scene.fog?PK.scene.fog.color:new THREE.Color(0x8899aa);PDM.color.setScalar(.8);PDM.emissive.copy(bg).multiplyScalar(.22);const g=new THREE.Mesh(F[0],PDM);return {g,j:null};}
 const pdSeg=()=>PK.def.zones?(PK.pl[S.pk.last]?.zone||''):PK.def.id;
 const pdChance=()=>{const z=PK.def.zones?pdSeg():PK.def.id;return ['setas','mar','lava','volcan'].includes(z)?.1:.01;};
 function pdClear(){for(const d of PD.list)d.g.parent&&d.g.parent.remove(d.g);PD.list=[];}
 function pdStart(){if(PD.seg!==pdSeg()){pdClear();PD.seg=pdSeg();}if(PD.list.length>=5)return;const d=pdMake();PK.scene.add(d.g);
- const k=PD.list.length,offs=[0,-.42,.42,-.8,.8],a=S.yaw+offs[k]+R(-.06,.06),dist=R(62,78);
- d.g.position.set(S.x-Math.sin(a)*dist,S.y-30,S.z-Math.cos(a)*dist);d.g.rotation.y=Math.atan2(S.x-d.g.position.x,S.z-d.g.position.z);d.g.scale.setScalar(23);d.ph=R(0,2);PD.list.push(d);
+ const k=PD.list.length,offs=[.38,-.38,.72,-.72,1.05],a=S.yaw+offs[k]*(Math.random()<.5?1:-1)*(k?1:1)+R(-.05,.05),dist=R(200,240);
+ d.g.position.set(S.x-Math.sin(a)*dist,S.y-48,S.z-Math.cos(a)*dist);d.g.rotation.y=Math.atan2(S.x-d.g.position.x,S.z-d.g.position.z);d.g.scale.setScalar(58);d.ph=R(0,2);PD.list.push(d);
  say(PD.list.length===1?'...':'',1);}
 function pdTick(dt){if(!PD.list.length)return;if(PD.seg!==pdSeg()){pdClear();return;}const w=Math.PI*2/1.83;
  const F=pdFrames();for(const d of PD.list){const t=S.time+d.ph;d.g.geometry=F[Math.floor(((t/1.83)%1+1)%1*12)%12];}
