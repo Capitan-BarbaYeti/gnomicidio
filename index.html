@@ -3175,7 +3175,7 @@ const NROOMS=[[2,2,7,7],[9,2,14,7],[23,2,27,7],[20,13,27,20],[2,14,7,20]];
 /* ---------- partida ---------- */
 function ntStart(night){initAudio();newGame();S.started=true;S.dlc='night';CUR=NT.scene;dlcHud('ruin');
  night=night||Math.min(6,bestNT()+1);
- S.nt={night,t:0,tab:false,cam:4,leftOffice:false,camsUsed:false,fixes:0,brokenT:0,gen:true,jam:null,ev:R(55,90),pale:{st:0,acc:0,run:null,cool:0},zum:{t:R(40,80),on:null},gi:{t:R(50,90),on:null},black:0,dead:null,won:false,hour:0,fixHold:0,saw:0,stamp:0};
+ S.nt={tips:night===1||!LS.get('raices.turno.tips',0),night,t:0,tab:false,cam:4,leftOffice:false,camsUsed:false,fixes:0,brokenT:0,gen:true,jam:null,ev:R(55,90),pale:{st:0,acc:0,run:null,cool:0},zum:{t:R(40,80),on:null},gi:{t:R(50,90),on:null},black:0,dead:null,won:false,hour:0,fixHold:0,saw:0,stamp:0};
  NT.doors.L.open=true;NT.doors.R.open=true;NT.doors.L.y=0;NT.doors.R.y=0;
  const lv=[[2,4,6,8,10,13],[3,5,7,10,12,15],[0,2,4,6,8,10]][0];
  NT.gn.forEach(g=>NT.scene.remove(g.mesh));NT.gn=[];
@@ -3185,10 +3185,10 @@ function ntStart(night){initAudio();newGame();S.started=true;S.dlc='night';CUR=N
   const g={i,set,mesh:m,side,path,idx:0,x:nwx(x),z:nwx(y),face:R(0,6.28),st:'idle',tick:R(2,6),ai,wait:0,ph:0,spd:R(1.2,1.9)*(i===5?1.4:1),pitch:R(260,360),form:R(900,1300),wave:'square',rate:R(.6,.8),y:1};
   if(night===1&&i>=6)g.ai=0;NT.gn.push(g);}
  S.x=nwx(15);S.z=nwx(20)+.4;S.yaw=0;S.pitch=0;S.torchOn=false;S.charges=0;
- ntHud(true);play();say(`TURNO DE NOCHE · Noche ${night}. Aguanta hasta las 6:00.`,5);}
+ ntHud(true);play();say(`TURNO DE NOCHE · Noche ${night}. Aguanta hasta las 6:00.`,5);LS.set('raices.turno.tips',1);}
 function ntHud(on){let h=$('ntHud');if(!h){h=document.createElement('div');h.id='ntHud';h.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:4;font-family:"VT323",monospace;color:#e8e0c8';
  h.innerHTML=`<div id="ntClock" style="position:absolute;right:22px;top:16px;font-size:34px;text-align:right;text-shadow:2px 2px 0 #000"></div>
- <div id="ntWarn" style="position:absolute;left:50%;top:12%;transform:translateX(-50%);font-size:26px;color:#ff6040;text-shadow:2px 2px 0 #000;text-align:center"></div>
+ <div id="ntWarn" style="position:absolute;left:50%;top:12%;transform:translateX(-50%);white-space:nowrap;font-size:24px;color:#ff6040;text-shadow:2px 2px 0 #000;text-align:center"></div>
  <div id="ntDoors" style="position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:16px;pointer-events:auto">
   <button id="ntDL" class="ntb">[Q] PUERTA IZQ.</button><button id="ntTab" class="ntb">[ESPACIO] MONITORES</button><button id="ntDR" class="ntb">[E] PUERTA DCHA.</button></div>
  <div id="ntCams" style="position:absolute;inset:0;display:none;pointer-events:auto">
@@ -3282,7 +3282,16 @@ function ntUpdate(dt){const n=S.nt;S.time+=dt;if(msgT>0){msgT-=dt;if(msgT<=0)$('
  ntView(dt,moving);
  /* HUD */
  const h12=n.hour===0?12:n.hour;$('ntClock').innerHTML=`${h12} AM<br><span style="font-size:22px">Noche ${n.night}</span>`;
- const warn=[];if(!n.gen)warn.push('SIN CORRIENTE · sala de máquinas');if(n.jam)warn.push(`PUERTA ${n.jam==='L'?'IZQUIERDA':'DERECHA'} ATASCADA`);if(GI.on&&GI.on.t>10&&Math.sin(S.time*6)>0)warn.push('...algo tapa la luz de la luna');$('ntWarn').innerHTML=warn.join('<br>');
+ const warn=[];if(!n.gen)warn.push('⚡ SIN CORRIENTE · ve a la sala de máquinas (izquierda) y mantén E');if(n.jam)warn.push(`🚪 PUERTA ${n.jam==='L'?'IZQUIERDA':'DERECHA'} ATASCADA · sala de máquinas`);
+ if(GI.on&&!n.black){const left=Math.max(0,20-GI.on.t);warn.push(`↑ Algo tapa la luz de la claraboya · MIRA ARRIBA (${Math.ceil(left)} s)`);}
+ for(const sd of['L','R'])if(NT.gn.some(g=>g.st==='door'&&g.side===sd))warn.push(sd==='L'?'← Algo respira junto a la puerta IZQUIERDA':'Algo respira junto a la puerta DERECHA →');
+ if(P.run)warn.push(P.run.side==='L'?'⟸ ¡PASOS RÁPIDOS POR LA IZQUIERDA! Cierra Q':'¡PASOS RÁPIDOS POR LA DERECHA! Cierra E ⟹');
+ if(Z.on&&Z.on.t>1.2)warn.push('⚠ ¡ZUMBIDO A TU ESPALDA! Apaga los monitores (ESPACIO) y date la vuelta');
+ else if(Z.on)warn.push('...un zumbido eléctrico...');
+ if(n.tab&&n.cam===2)warn.push(['Cortina quieta','La cortina se mueve...','Algo asoma tras la cortina','¡ESTÁ FUERA DE LA CORTINA!'][P.st]);
+ $('ntWarn').innerHTML=warn.join('<br>');
+ if(n.tips!==false){const tips=[[1,'Acércate a la mesa y pulsa ESPACIO para ver las cámaras.'],[9,'Clic en el plano (o teclas 1-9) para cambiar de cámara. Los gnomos van andando hacia tus puertas.'],[19,'Si un gnomo llega a una puerta, ciérrala: Q izquierda, E derecha. Se cansará y se irá.'],[30,'La cámara 3 es la del Pálido. Si no la miras, sale de la cortina y corre hacia una puerta.'],[42,'Si oyes un crujido grave, apaga los monitores y mira arriba, a la claraboya.'],[54,'Si algo se rompe, sal andando a la sala de máquinas (a la izquierda) y mantén E en el cuadro.']];
+  n.tipI=n.tipI||0;if(n.tipI<tips.length&&n.t>=tips[n.tipI][0]){say(tips[n.tipI][1],7);n.tipI++;}}
  $('ntDL').classList.toggle('on',!NT.doors.L.open);$('ntDR').classList.toggle('on',!NT.doors.R.open);$('ntDoors').style.display=off&&!n.tab?'flex':'none';
  $('prompt').style.top='58%';$('prompt').textContent=prompt;$('inv').textContent='';$('comp').style.display='none';$('stam').style.width=S.stamina+'%';$('stamRow').style.opacity=S.stamina<99?1:0;
  if(n.tab){$('ntOff').style.display=(!n.gen||n.black)?'grid':'none';const cx=$('ntNoise').getContext('2d'),id=cx.createImageData(160,90);for(let i=0;i<id.data.length;i+=4){const v=Math.random()*255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=255;}cx.putImageData(id,0,0);}
@@ -3298,7 +3307,15 @@ function ntEnd(kind){const n=S.nt;if(n.ended)return;n.ended=1;ntHud(false);if(n.
  const h=n.hour===0?12:n.hour;
  if(kind==='win'){if(n.night>bestNT())LS.set('raices.turno',n.night);showCard(`<b>TURNO DE NOCHE · NOCHE ${n.night}</b><span>6:00 AM</span><em>Has sobrevivido.${n.night<6?' Desbloqueada la noche '+(n.night+1)+'.':''}</em>`);}
  else showCard(`<b>TURNO DE NOCHE · NOCHE ${n.night}</b><span>${n.dead.why}</span><em>${h} AM</em>`);}
-function ntPanel(p){const mk=dlcMk(p),b=bestNT();p.innerHTML='<h2>TURNO DE NOCHE</h2><p class="hint">Vigila el vivero desde la oficina hasta las 6:00. Cierra las puertas, mira las cámaras y no pierdas de vista la claraboya.</p>';
+function ntPanel(p){const mk=dlcMk(p),b=bestNT();p.innerHTML='<h2>TURNO DE NOCHE</h2><p class="hint">Vigila el vivero desde la oficina hasta las 6:00. Cada noche dura unos 7 minutos.</p>'+
+ '<details style="text-align:left;max-width:34em;margin:6px auto;font-size:15px;line-height:1.35"><summary style="cursor:pointer">Cómo se juega</summary>'+
+ '<p><b>Cámaras:</b> en la mesa de la oficina, ESPACIO. Clic en el plano o teclas 1-9.</p>'+
+ '<p><b>Puertas:</b> Q izquierda, E derecha (desde la oficina). Si un gnomo llega a una puerta abierta, entra. Si está cerrada, se cansa y se va.</p>'+
+ '<p><b>Gnomos:</b> 12, cada uno con su ruta hacia una puerta. Si sales a pie y te ven, te persiguen.</p>'+
+ '<p><b>El Pálido</b> (cámara 3): si no lo miras, va saliendo de la cortina. Cuando sale del todo, corre hacia una puerta: oirás pasos y verás el aviso de qué lado. Ciérrala.</p>'+
+ '<p><b>La claraboya:</b> si oyes un crujido grave, mira arriba unos segundos. Si no lo miras en 20 s, se apagan las luces y no hay salvación.</p>'+
+ '<p><b>El Zumbador</b> (desde la noche 2): si oyes un zumbido mientras miras las cámaras, apágalas y date la vuelta para mirarlo.</p>'+
+ '<p><b>Averías:</b> generador o puerta atascada. Ve andando a la sala de máquinas (a la izquierda) y mantén E en el cuadro eléctrico.</p></details>';
  for(let i=1;i<=6;i++){if(i<=b+1)mk(i===6?'Noche 6 · Pesadilla':'Noche '+i,()=>ntStart(i),i<=b?'✓':'');}mk('Volver',()=>panel('dlc'));}
 
 function dlcMk(p){return (t,f,h)=>{const b=document.createElement('button');b.className='opt';b.style.display='block';b.innerHTML=t+(h?' <small style="opacity:.55;font-size:.7em">'+h+'</small>':'');b.onclick=()=>{initAudio();f();};p.appendChild(b);};}
