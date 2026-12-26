@@ -2067,7 +2067,7 @@ const TUNTEX=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=
  const tx=new THREE.CanvasTexture(cv);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.magFilter=THREE.NearestFilter;return tx;})();
 function buildTunnels(K){const P=K.pl;K.tuns=[];
  const zones=Object.keys(MZ);
- for(const z of zones){const B=K.zb[z];if(!B)continue;const nodes=P.filter(p=>p.zone===z&&p.kind==='c'&&!p.dead);const goal=P.find(p=>p.zone===z&&p.type==='goal');
+ for(const z of zones){const B=K.zb[z];if(!B||z==='caida')continue;const nodes=P.filter(p=>p.zone===z&&p.kind==='c'&&!p.dead);const goal=P.find(p=>p.zone===z&&p.type==='goal');
   if(z==='setas'){// dash hacia atrás desde el inicio: meta invisible abajo
    const s0=nodes[0],nx=P[s0.i+1];const w=nx.kind==='r'?[nx.x1,nx.z1]:[nx.x,nx.z];let fx=w[0]-s0.x,fz=w[1]-s0.z;const fl=Math.hypot(fx,fz);fx/=fl;fz/=fl;
    const g={kind:'c',zone:z,tunnel:true,cut:true,tpFrom:goal.i,x:s0.x-fx*(s0.r+3.6),z:s0.z-fz*(s0.r+3.6),r:3.6,h:s0.h-7,type:'n',i:P.length};P.push(g);continue;}
