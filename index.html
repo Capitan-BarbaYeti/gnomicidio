@@ -2146,7 +2146,7 @@ function pkSectionRestart(){const ZN=PK.pl[S.pk.cp]?.zone||PK.pl[S.pk.last]?.zon
 
 function tunWhich(){if(!PK.tuns)return null;for(const t of PK.tuns){const dx=S.x-t.sx,dz=S.z-t.sz,u=dx*t.ux+dz*t.uz,v=-dx*t.uz+dz*t.ux;
   if((u>-8&&u<t.len+3&&Math.abs(v)<t.W/2+1&&S.y<t.n4.h-.6&&S.y<t.L+2)||(Math.hypot(S.x-t.ex,S.z-t.ez)<7&&S.y<t.n4.h-.6))return t;}return null;}
-function tunUpdate(dt){const t=S.pk.tunT,G=PK.giant;S.pk.cut=true;const u=(S.x-t.sx)*t.ux+(S.z-t.sz)*t.uz;
+function tunUpdate(dt){const t=S.pk.tunT,G=PK.giant;const u=(S.x-t.sx)*t.ux+(S.z-t.sz)*t.uz;
  if(!t.giant)return;
  if(S.y<t.L){S.pk.sobT=(S.pk.sobT||0)-dt;if(S.pk.sobT<=0&&!S.pk.tunG){S.pk.sobT=R(1.4,2.6);tone(R(240,300),R(140,170),R(.9,1.4),.16,'sawtooth');tone(R(120,150),R(70,90),1.2,.1,'sine',.2);nz(.6,.08,'lowpass',300);}}
  const sp=Math.hypot(S.vel.x,S.vel.z)||(inDir()?((keys.ShiftLeft||keys.ShiftRight)?5.2:3):0);S.pk.tunSp=lerp(S.pk.tunSp||3,sp,Math.min(1,dt*2));
@@ -2156,7 +2156,7 @@ function tunUpdate(dt){const t=S.pk.tunT,G=PK.giant;S.pk.cut=true;const u=(S.x-t
   if(fr!==S.pk.gFr){S.pk.gFr=fr;if(fr===0||fr===2){SND.boom(.4);S.shake=Math.max(S.shake,.9);}}
   if(u-TG.d<3.5&&!S.pk.launch&&S.pk.fallT<=0)parkDie('¡El gigante te ha aplastado!');}
  else if(S.y<t.L)G.visible=false;}
-function tunTouch(p){S.pk.cut=true;if(p.pad){if(!S.pk.launch)tunLaunch();return;}if(p.cut&&p.tpFrom>=0&&!S.pk.tp){S.pk.tp={t:0,from:p.tpFrom};S.slide=null;tone(392,392,.12,.1,'triangle');tone(330,330,.18,.1,'triangle',.1);tone(262,262,.3,.1,'triangle',.2);say('Atajo',1.5);}}
+function tunTouch(p){if(p.pad||p.cut)S.pk.cut=true;if(p.pad){if(!S.pk.launch)tunLaunch();return;}if(p.cut&&p.tpFrom>=0&&!S.pk.tp){S.pk.tp={t:0,from:p.tpFrom};S.slide=null;tone(392,392,.12,.1,'triangle');tone(330,330,.18,.1,'triangle',.1);tone(262,262,.3,.1,'triangle',.2);say('Atajo',1.5);}}
 function tunLaunch(){const t=S.pk.tunT||PK.tuns.find(q=>q.giant),T=PK.top,GV=(MZ.gigante&&MZ.gigante.gravity)||PK.def.gravity||16,dh=T.h-t.H+3.5,vy=Math.sqrt(2*GV*dh),t1=vy/GV,t2=Math.sqrt(2*3.5/GV);
  S.pk.launch={t:0,T:t1+t2,sx:S.x,sz:S.z,sy:S.y,ex:T.x,ez:T.z,vy,GV};S.pk.viaTun=true;tone(140,620,.6,.25,'sine');nz(.5,.3,'lowpass',500);S.flash=.4;post.uniforms.flashC.value.set(.3,.5,1);}
 function tunReset(){S.pk.tunT=null;S.pk.tunG=null;S.pk.launch=null;S.pk.viaTun=false;}
