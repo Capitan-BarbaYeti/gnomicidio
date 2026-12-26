@@ -736,35 +736,35 @@ function stormUpdate(dt){const T=S.time;
  scene.fog.density=fogBase()+.014*STORM.amt;if(rainG)rainG.gain.value=.3*STORM.amt;}
 
 /* ================= EL PÁLIDO ================= */
-function buildPaleParts(){const cc=new THREE.Color();
+function buildPaleParts(P){P=P||{};const cc=new THREE.Color();
  const C={hat:0x4e110d,coat:0x142554,coatD:0x0e1a3c,pants:0x22401a,boot:0x101010,beard:0xb4b0a6,skin:0xdcd6cc,nose:0xc8a69e,eye:0x020202,pin:0xf2ecd8,mouth:0x0c0606,belt:0x1e120a,crack:0x7a746c};
  const mk=()=>{const parts=[];const add=(geo,hex,node)=>{node.updateMatrixWorld(true);const g=geo.clone();g.applyMatrix4(node.matrixWorld);cc.setHex(hex);const a=new Float32Array(g.attributes.position.count*3);for(let i=0;i<a.length;i+=3){a[i]=cc.r;a[i+1]=cc.g;a[i+2]=cc.b;}g.setAttribute('color',new THREE.BufferAttribute(a,3));parts.push(g);};return {parts,add};};
  const N=(par,x,y,z,rx=0,ry=0,rz=0)=>{const o=new THREE.Object3D();o.position.set(x,y,z);o.rotation.set(rx,ry,rz);par.add(o);return o;};
  const limb=(add,par,r0,r1,L,col,seg=12)=>{add(new THREE.SphereGeometry(r0,seg,Math.max(6,seg*.6|0)),col,par);const g=new THREE.CylinderGeometry(r1,r0,L,seg);g.translate(0,-L/2,0);add(g,col,par);};
  // ---- cuerpo ----
  const B=mk(),add=B.add;const root=new THREE.Object3D();
- const hips=N(root,0,.86,0);add(new THREE.SphereGeometry(.12,14,10).scale(1.15,.75,.95),C.pants,hips);
- for(const sd of[-1,1]){const th=N(hips,.075*sd,-.02,0,sd<0?.06:-.04,0,.03*sd);limb(add,th,.055,.045,.42,C.pants);
-  const kn=N(th,0,-.42,0,sd<0?-.1:.05);limb(add,kn,.046,.036,.4,C.pants);
+ const hips=N(root,0,.86-(P.bob||0),0,0,P.hry||0,P.hrz||0);add(new THREE.SphereGeometry(.12,14,10).scale(1.15,.75,.95),C.pants,hips);
+ for(const sd of[-1,1]){const li=sd<0?0:1;const th=N(hips,.075*sd,-.02,0,P.th?P.th[li][0]:sd<0?.06:-.04,0,P.th?P.th[li][1]:.03*sd);limb(add,th,.055,.045,.42,C.pants);
+  const kn=N(th,0,-.42,0,P.kn?P.kn[li]:sd<0?-.1:.05);limb(add,kn,.046,.036,.4,C.pants);
   const ft=N(kn,0,-.41,0,sd<0?.05:-.02);const bt=new THREE.BoxGeometry(.11,.07,.17);bt.translate(0,-.01,.03);add(bt,C.boot,ft);const toe=new THREE.SphereGeometry(.056,12,8,0,Math.PI*2,0,Math.PI/2);toe.scale(1,.7,1.2);toe.translate(0,-.045,.11);add(toe,C.boot,ft);}
  // chaquetilla azul larga, estrecha, con faldón deshilachado
- const torso=N(hips,0,.03,0,.22,0,.05);
+ const torso=N(hips,0,.03,0,P.tor?P.tor[0]:.22,P.tor?P.tor[1]:0,P.tor?P.tor[2]:.05);
  const prof=[[0,-.12],[.15,-.13],[.16,-.05],[.135,.08],[.12,.22],[.125,.36],[.13,.46],[.115,.52],[.07,.56],[0,.57]].map(p=>new THREE.Vector2(p[0],p[1]));add(new THREE.LatheGeometry(prof,18),C.coat,torso);
  for(let i=0;i<14;i++){const a=i/14*Math.PI*2;const f=new THREE.ConeGeometry(.03,.07+((i*37)%5)*.012,3);f.rotateX(Math.PI);f.translate(Math.sin(a)*.148,-.15,Math.cos(a)*.148);add(f,C.coat,torso);}
  add(new THREE.CylinderGeometry(.128,.128,.035,18).translate(0,.1,0),C.belt,torso);
  for(let i=0;i<4;i++)add(new THREE.SphereGeometry(.012,6,4).translate(0,.15+i*.09,.124),C.coatD,torso);
  const col=new THREE.TorusGeometry(.08,.025,6,16,Math.PI*1.4);col.rotateX(Math.PI/2);col.rotateY(Math.PI*.8);col.translate(0,.53,0);add(col,C.coatD,torso);
  // brazos largos colgando hasta las rodillas
- for(const sd of[-1,1]){const sh=N(torso,.13*sd,.48+(sd<0?-.03:0),0,sd<0?.15:-.05,0,(sd<0?.1:.06)*sd);limb(add,sh,.052,.042,.4,C.coat);
-  const el=N(sh,0,-.4,0,sd<0?-.25:-.12);limb(add,el,.043,.036,.38,C.coat);
+ for(const sd of[-1,1]){const li=sd<0?0:1;const sh=N(torso,.13*sd,.48+(sd<0?-.03:0),0,P.sh?P.sh[li][0]:sd<0?.15:-.05,P.sh?P.sh[li][1]:0,P.sh?P.sh[li][2]:(sd<0?.1:.06)*sd);limb(add,sh,.052,.042,.4,C.coat);
+  const el=N(sh,0,-.4,0,P.el?P.el[li]:sd<0?-.25:-.12);limb(add,el,.043,.036,.38,C.coat);
   const cuf=new THREE.CylinderGeometry(.044,.04,.05,12);cuf.translate(0,-.36,0);add(cuf,C.coatD,el);
   const wr=N(el,0,-.4,0,-.15);add(new THREE.SphereGeometry(.036,10,7).scale(.9,1.2,.7),C.skin,wr);
   for(let f=0;f<4;f++){const fn=N(wr,(f-1.5)*.016,-.03,.012,.1,0,(f-1.5)*.08);limb(add,fn,.009,.007,.1,C.skin,6);const f2=N(fn,0,-.1,0,.45);limb(add,f2,.007,.004,.08,C.skin,6);}
   const th=N(wr,.025*sd,-.01,.02,.3,0,.6*sd);limb(add,th,.009,.006,.07,C.skin,6);}
- const neck=N(torso,0,.54,.0,-.25);{const g=new THREE.CylinderGeometry(.03,.034,.18,10);g.translate(0,.09,0);add(g,C.skin,neck);}
+ const neck=N(torso,0,.54,.0,P.nk?P.nk[0]:-.25,0,P.nk?P.nk[1]:0);{const g=new THREE.CylinderGeometry(.03,.034,.18,10);g.translate(0,.09,0);add(g,C.skin,neck);}
  const body=mergeGeometries(B.parts);
  // ---- cabeza (pivota en la base del cuello) ----
- const H=mk(),ah=H.add;const hr=new THREE.Object3D(),hd=N(hr,0,.02,0);
+ const H=mk(),ah=H.add;const hr=new THREE.Object3D(),hd=N(hr,0,.02,0);if(P.merge){hr.position.set(0,.15,0);neck.add(hr);hr.updateMatrixWorld(true);}
  ah(new THREE.SphereGeometry(.12,18,14).scale(.88,1.18,.92).translate(0,.1,0),C.skin,hd);
  ah(new THREE.SphereGeometry(.036,12,8).translate(0,.085,.112),C.nose,hd);
  for(const sd of[-1,1]){ah(new THREE.SphereGeometry(.027,12,8).scale(1,1.35,.45).translate(.042*sd,.132,.098),C.eye,hd);ah(new THREE.SphereGeometry(.005,6,4).translate(.042*sd,.128,.111),C.pin,hd);}
@@ -775,6 +775,7 @@ function buildPaleParts(){const cc=new THREE.Color();
  const mu=new THREE.SphereGeometry(.05,12,8);mu.scale(1.5,.5,.8);mu.translate(0,.05,.112);ah(mu,C.beard,hd);
  ah(new THREE.BoxGeometry(.004,.1,.004).rotateZ(.25).translate(.03,.19,.1),C.crack,hd);ah(new THREE.BoxGeometry(.004,.07,.004).rotateZ(-.5).translate(-.055,.07,.09),C.crack,hd);
  const hat=N(hd,0,.21,-.005);ah(new THREE.ConeGeometry(.128,.5,18).translate(0,.25,0),C.hat,hat);
+ if(P.merge){const all=mergeGeometries(B.parts.concat(H.parts));all.scale(1.18,1.18,1.18);all.computeBoundingBox();all.translate(0,-all.boundingBox.min.y,0);all.computeBoundingSphere();return {body:all};}
  const head=mergeGeometries(H.parts);
  neck.updateMatrixWorld(true);const np=new THREE.Vector3(0,.15,0).applyMatrix4(neck.matrixWorld);
  const S=1.18;body.scale(S,S,S);head.scale(S,S,S);np.multiplyScalar(S);
@@ -2096,32 +2097,19 @@ function buildTunnels(K){const P=K.pl;K.tuns=[];
 buildTunnels(COURSES.maestro);
 /* ---- Pálidos gigantes que bailan al fondo al morir en un speedrun (solo bailan; hasta 5 por sección) ---- */
 const PD={list:[],seg:null,beat:0};
-function pdMake(){const M=c=>new THREE.MeshLambertMaterial({color:c,fog:false}),SK=M(0xdcd6cc),JK=M(0x2c4a86),PN=M(0x23232a),HT=M(0x8a1a14),BT=M(0x1a1a1a);
- const g=new THREE.Group(),P=(par,x,y,z)=>{const o=new THREE.Object3D();o.position.set(x,y,z);par.add(o);return o;};
- const limb=(par,r0,r1,L,m)=>{par.add(new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,L,8).translate(0,-L/2,0),m));par.add(new THREE.Mesh(new THREE.SphereGeometry(r0,8,6),m));};
- const hips=P(g,0,1.02,0);hips.add(new THREE.Mesh(new THREE.BoxGeometry(.34,.18,.2),PN));const legs=[];
- for(const sd of[-1,1]){const th=P(hips,.1*sd,-.04,0);limb(th,.075,.06,.5,PN);const kn=P(th,0,-.5,0);limb(kn,.06,.05,.48,PN);const ft=new THREE.Mesh(new THREE.BoxGeometry(.13,.08,.26).translate(0,-.5,.05),BT);kn.add(ft);legs.push([th,kn]);}
- const torso=P(hips,0,.06,0);torso.add(new THREE.Mesh(new THREE.CylinderGeometry(.17,.2,.62,10).translate(0,.31,0),JK));torso.add(new THREE.Mesh(new THREE.CylinderGeometry(.21,.23,.18,10).translate(0,-.02,0),JK));
- const arms=[];for(const sd of[-1,1]){const sh=P(torso,.21*sd,.56,0);limb(sh,.065,.055,.36,JK);const el=P(sh,0,-.36,0);limb(el,.05,.045,.34,SK);el.add(new THREE.Mesh(new THREE.SphereGeometry(.06,6,5).translate(0,-.37,0),SK));arms.push([sh,el]);}
- const neck=P(torso,0,.66,0);neck.add(new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,.14,6).translate(0,.07,0),SK));const head=P(neck,0,.16,0);head.add(new THREE.Mesh(new THREE.SphereGeometry(.17,12,10).scale(.95,1.15,1).translate(0,.14,0),SK));
- for(const sd of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.025,6,4),new THREE.MeshBasicMaterial({color:0x0a0a0a,fog:false}));e.position.set(sd*.06,.17,.155);head.add(e);}
- const hat=new THREE.Mesh(new THREE.ConeGeometry(.17,.55,10).translate(0,.52,0),HT);head.add(hat);
- return {g,j:{hips,legs,torso,arms,neck,head}};}
-
+let PDF=null;function pdFrames(){if(PDF)return PDF;PDF=[];for(let f=0;f<12;f++){const ph=f/12*Math.PI*2,sn=Math.sin(ph),b=Math.abs(Math.sin(ph*2)),up=sn>0;
+  PDF.push(buildPaleParts({merge:true,bob:b*.05,hry:sn*.12,hrz:sn*.08,th:[[-.15-b*.25,-.28],[-.15-b*.25,.28]],kn:[.3+b*.5,.3+b*.5],tor:[.12+b*.05,-sn*.18,-sn*.1],
+   sh:[up?[-.95,0,.25]:[-.85,0,.75],up?[-.85,0,-.75]:[-.95,0,-.25]],el:[up?-2.1:-1.45,up?-1.45:-2.1],nk:[-.1-b*.1,.35+sn*.15]}).body);}return PDF;}
+function pdMake(){const F=pdFrames();const g=new THREE.Mesh(F[0],gnomeMat);return {g,j:null};}
 const pdSeg=()=>PK.def.zones?(PK.pl[S.pk.last]?.zone||''):PK.def.id;
 const pdChance=()=>{const z=PK.def.zones?pdSeg():PK.def.id;return ['setas','mar','lava','volcan'].includes(z)?.1:.01;};
 function pdClear(){for(const d of PD.list)d.g.parent&&d.g.parent.remove(d.g);PD.list=[];}
 function pdStart(){if(PD.seg!==pdSeg()){pdClear();PD.seg=pdSeg();}if(PD.list.length>=5)return;const d=pdMake();PK.scene.add(d.g);
  const k=PD.list.length,offs=[0,-.42,.42,-.8,.8],a=S.yaw+offs[k]+R(-.06,.06),dist=R(62,78);
- d.g.position.set(S.x-Math.sin(a)*dist,S.y-27,S.z-Math.cos(a)*dist);d.g.rotation.y=Math.atan2(S.x-d.g.position.x,S.z-d.g.position.z);d.g.scale.setScalar(21);d.ph=R(0,2);PD.list.push(d);
+ d.g.position.set(S.x-Math.sin(a)*dist,S.y-30,S.z-Math.cos(a)*dist);d.g.rotation.y=Math.atan2(S.x-d.g.position.x,S.z-d.g.position.z);d.g.scale.setScalar(23);d.ph=R(0,2);PD.list.push(d);
  say(PD.list.length===1?'...':'',1);}
 function pdTick(dt){if(!PD.list.length)return;if(PD.seg!==pdSeg()){pdClear();return;}const w=Math.PI*2/1.83;
- for(const d of PD.list){const t=S.time+d.ph,J=d.j,s=Math.sin(t*w),c=Math.cos(t*w),b=Math.abs(Math.sin(t*w*2));
-  J.hips.position.y=1.02-b*.06;J.hips.rotation.z=s*.08;J.hips.rotation.y=s*.12;
-  J.legs[0][0].rotation.z=-.28;J.legs[1][0].rotation.z=.28;J.legs[0][0].rotation.x=-.15-b*.25;J.legs[1][0].rotation.x=-.15-b*.25;J.legs[0][1].rotation.x=.3+b*.5;J.legs[1][1].rotation.x=.3+b*.5;
-  J.torso.rotation.z=-s*.12;J.torso.rotation.y=-s*.18;J.torso.rotation.x=.05+b*.06;
-  const up=s>0,L=J.arms[0],Rr=J.arms[1];L[0].rotation.set(up?-2.3:-1.35,0,up?.35:.9);L[1].rotation.set(up?-1.9:-1.5,0,0);Rr[0].rotation.set(up?-1.35:-2.3,0,up?-.9:-.35);Rr[1].rotation.set(up?-1.5:-1.9,0,0);
-  J.neck.rotation.z=.35+s*.15;J.neck.rotation.x=-b*.12;J.head.rotation.y=c*.2;}
+ const F=pdFrames();for(const d of PD.list){const t=S.time+d.ph;d.g.geometry=F[Math.floor(((t/1.83)%1+1)%1*12)%12];}
  PD.beat-=dt;if(PD.beat<=0){PD.beat=1.83/4;const v=.03+PD.list.length*.01;tone(70,45,.18,v,'sine');if(Math.floor(S.time/(1.83/4))%2)nz(.08,v*.5,'highpass',1800);}}
 function pdOff(){pdClear();PD.seg=null;}
 
