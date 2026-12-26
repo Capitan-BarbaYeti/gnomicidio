@@ -3123,7 +3123,7 @@ function ntHud(on){let h=$('ntHud');if(!h){h=document.createElement('div');h.id=
  h.innerHTML=`<div id="ntClock" style="position:absolute;right:22px;top:16px;font-size:34px;text-align:right;text-shadow:2px 2px 0 #000"></div>
  <div id="ntWarn" style="position:absolute;left:50%;top:12%;transform:translateX(-50%);font-size:26px;color:#ff6040;text-shadow:2px 2px 0 #000;text-align:center"></div>
  <div id="ntDoors" style="position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:16px;pointer-events:auto">
-  <button id="ntDL" class="ntb">[Q] PUERTA IZQ.</button><button id="ntTab" class="ntb">[ESPACIO] CÁMARAS</button><button id="ntDR" class="ntb">[E] PUERTA DCHA.</button></div>
+  <button id="ntDL" class="ntb">[Q] PUERTA IZQ.</button><button id="ntTab" class="ntb">[ESPACIO] MONITORES</button><button id="ntDR" class="ntb">[E] PUERTA DCHA.</button></div>
  <div id="ntCams" style="position:absolute;inset:0;display:none;pointer-events:auto">
   <canvas id="ntNoise" width="160" height="90" style="position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:.09;pointer-events:none"></canvas>
   <div id="ntCamName" style="position:absolute;left:24px;top:18px;font-size:30px;text-shadow:2px 2px 0 #000"></div>
@@ -3143,8 +3143,9 @@ function ntDoor(k){if(S.mode!=='play'||!S.nt||S.nt.dead||S.nt.tab)return;const d
  if(!S.nt.gen){tone(90,70,.3,.15,'square');say('Sin corriente: las puertas no funcionan.',2);return;}
  if(!d.open){const tx=k==='L'?13:17;if(Math.abs(ntx(S.x)-tx)===0&&ntx(S.z)===20){say('Apártate de la puerta.',1.5);return;}}
  d.open=!d.open;NT.flows.clear();tone(d.open?260:120,d.open?380:70,.35,.18,'square');nz(.35,.25,'lowpass',500);}
-function ntTablet(){const n=S.nt;if(!n||n.dead||S.mode!=='play')return;if(!n.tab&&!inOffice()){say('Las cámaras solo se ven desde la oficina.',1.8);return;}
- n.tab=!n.tab;SND.click();nz(.15,.1,'highpass',2000);if(n.tab){n.camsUsed=true;n.camYaw=S.yaw;n.camPitch=S.pitch;if(document.pointerLockElement===canvas){ignoreUnlock=true;try{document.exitPointerLock();}catch(e){}}}else{S.yaw=n.camYaw;S.pitch=n.camPitch;lock();}
+function ntTablet(){const n=S.nt;if(!n||n.dead||S.mode!=='play')return;if(!n.tab&&!inOffice()){say('Las cámaras solo se ven desde los monitores de la oficina.',1.8);return;}
+ if(!n.tab&&Math.hypot(S.x-nwx(15),S.z-(nwx(20)-1.3))>1.5){say('Las cámaras están en los monitores de la mesa. Acércate a ella.',2.2);return;}
+ n.tab=!n.tab;SND.click();nz(.15,.1,'highpass',2000);if(n.tab){n.camsUsed=true;S.x=nwx(15);S.z=nwx(20)-1.1;S.yaw=0;n.camYaw=0;n.camPitch=-.15;if(document.pointerLockElement===canvas){ignoreUnlock=true;try{document.exitPointerLock();}catch(e){}}}else{S.yaw=n.camYaw;S.pitch=n.camPitch;lock();}
  $('ntCams').style.display=n.tab?'block':'none';ntSetCam(n.cam);}
 function ntSetCam(i){S.nt.cam=i;SND.click();nz(.12,.12,'highpass',3000);document.querySelectorAll('.ntc').forEach(b=>b.classList.toggle('on',+b.dataset.c===i));$('ntCamName').textContent=`CAM ${i+1} · ${NT.cams[i].n}`;}
 function ntCollide(){const T=NT.T,tx=ntx(S.x),ty=ntx(S.z),r=.3;for(let y=ty-1;y<=ty+1;y++)for(let x=tx-1;x<=tx+1;x++){if(nWalk(x,y))continue;const x0=nwx(x)-T/2-r,x1=nwx(x)+T/2+r,z0=nwx(y)-T/2-r,z1=nwx(y)+T/2+r;
