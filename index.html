@@ -2768,7 +2768,10 @@ const sgwalk=(f,x,y)=>swalk(f,x,y)&&!SM.noGo[f][x+y*SM.W]&&sCell(f,x,y)!=='p';
 function sFlow(f,tx,ty){const W=SM.W,H=SM.H,F=new Int16Array(W*H).fill(9999);if(x0bad(f,tx,ty))return F;const q=[tx+ty*W];F[q[0]]=0;
  for(let h=0;h<q.length;h++){const i=q[h],x=i%W,y=(i/W)|0,d=F[i]+1;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(X<0||Y<0||X>=W||Y>=H)continue;if(sgwalk(f,X,Y)&&F[X+Y*W]>d){F[X+Y*W]=d;q.push(X+Y*W);}}}return F;}
 function x0bad(f,x,y){return !swalk(f,x,y);}
-for(const g of SM.gn){const[f,x,y]=g.p;g.home=sFlow(f,x,y);}
+for(const g of SM.gn){const[f,x,y,a]=g.p;g.home=sFlow(f,x,y);
+ const dirs=[[Math.round(Math.sin(a)),Math.round(Math.cos(a))]];dirs.push([-dirs[0][0],-dirs[0][1]],[dirs[0][1],dirs[0][0]],[-dirs[0][1],-dirs[0][0]]);
+ let best=null;for(const[dx,dy]of dirs){if(!dx&&!dy)continue;let n=0,bx=x,by=y;while(n<7&&sgwalk(f,bx+dx,by+dy)){bx+=dx;by+=dy;n++;}if(n>=2&&(!best||n>best.n))best={n,bx,by};if(n>=4)break;}
+ g.pb=best?[best.bx,best.by]:null;g.flowB=best?sFlow(f,best.bx,best.by):null;}
 /* notas: 4 páginas de libro (posición en azul, número en rojo) y 6 facturas */
 const BL=n=>`<span style="color:#1e46c8;font:bold 30px serif;float:left;margin:0 10px 0 0">${n}</span>`,RD=n=>`<span style="color:#c01010;font:bold 44px 'Press Start 2P',monospace;display:block;text-align:right;transform:rotate(-8deg);text-shadow:2px 2px 0 #600">${n}</span>`;
 const SNOTES=[
@@ -2790,7 +2793,9 @@ const SNOTES=[
  {const g=new THREE.Group();for(const s of[-1,1]){const h=new THREE.Mesh(new THREE.BoxGeometry(.05,.05,.5),LM(0xa02020));h.position.set(s*.06,0,.2);h.rotation.y=s*.15;g.add(h);}const j=new THREE.Mesh(new THREE.BoxGeometry(.08,.04,.22),LM(0x6a6a70));j.position.z=-.12;g.add(j);
   g.position.set(SM.shed2.x,4*SM.FH-.9+.9,SM.shed2.z);g.visible=true;sc.add(g);SM.items.push({type:'cutter',f:4,mesh:g,x:SM.shed2.x,z:SM.shed2.z+1.4,locked:true});}
  /* taquillas: sitios posibles (se eligen al azar en cada partida) */
- SM.lockSpots=[[0,18,26,0],[0,4,31,0],[0,26,25,0],[0,20,7,0],[0,4,9,0],[0,16,4,0],[0,18,20,0],[0,26,32,0],[0,6,22,0],[1,6,7,0],[1,6,20,0],[2,6,7,0],[3,6,10,0],[3,6,20,0],[4,6,18,0],[0,10,2,0]];
+ SM.lockFixed=[[1,6,20,0],[1,6,7,0],[2,6,20,0],[2,6,7,0],[3,6,20,0],[3,6,7,0],[4,6,20,0],[4,6,7,0],[0,4,5,0],[0,20,5,0],[0,4,17,0],[0,20,17,0],[0,21,29,0],[0,26,32,0],[0,14,3,0],[0,13,2,0]];
+ SM.lockSpots=[...SM.lockFixed,[0,18,26,0],[0,4,31,0],[0,26,25,0],[0,20,7,0],[0,4,9,0],[0,16,4,0],[0,18,20,0],[0,26,32,0],[0,6,22,0],[1,6,7,0],[1,6,20,0],[2,6,7,0],[3,6,10,0],[3,6,20,0],[4,6,18,0],[0,10,2,0]];
+ {const seen=new Set();SM.lockSpots=SM.lockSpots.filter(s=>{const k=s.slice(0,3).join();if(seen.has(k))return false;seen.add(k);return true;});}
  for(const s of SM.lockSpots){const[f,x,y]=s;let side=null;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(!swalk(f,x+a,y+b)){side=[a,b];break;}if(!side)side=[1,0];
   const g=new THREE.Group(),bd=new THREE.Mesh(new THREE.BoxGeometry(.85,2.1,.6),LM(0x4a5a6a));bd.position.y=1.05;g.add(bd);for(let k=0;k<4;k++){const sl=new THREE.Mesh(new THREE.BoxGeometry(.5,.03,.02),new THREE.MeshBasicMaterial({color:0x0a0a0a}));sl.position.set(0,1.6+k*.08,.31);g.add(sl);}
   g.position.set(swx(x)+side[0]*(SM.T/2-.32),f*SM.FH,swz(y)+side[1]*(SM.T/2-.32));g.rotation.y=Math.atan2(-side[0],-side[1]);sc.add(g);SM.lockers.push({f,x:g.position.x,z:g.position.z,mesh:g,ry:g.rotation.y,on:false});}}
@@ -2799,10 +2804,10 @@ function semStart(){initAudio();try{if(S.sm&&S.sm.br)brStop();}catch(e){}newGame
  S.sm={f:0,t:0,notes:new Array(SNOTES.length).fill(false),nn:0,code:false,keys:false,cutter:false,shed2:false,alarm:0,alarmT:0,hide:null,hideT:0,seenT:0,multiT:0,ca:0,fl:0,amb:5,cine:null,pad:''};
  SM.items.forEach(it=>{it.taken=false;it.mesh.visible=true;});SM.shed2door.visible=true;SM.deep.visible=false;
  SM.lights.forEach(l=>l.intensity=0);SM.winGlow.opacity=0;SM.hemi.intensity=.2;
- const pick=SM.lockers.map((l,i)=>i).sort(()=>Math.random()-.5).slice(0,8);SM.lockers.forEach((l,i)=>{l.on=pick.includes(i);l.mesh.visible=l.on;});
+ const nF=SM.lockFixed.length,pick=SM.lockers.map((l,i)=>i).filter(i=>i>=nF).sort(()=>Math.random()-.5).slice(0,5);SM.lockers.forEach((l,i)=>{l.on=i<nF||pick.includes(i);l.mesh.visible=l.on;});
  semResetGnomes();S.x=swx(1)+.3;S.z=swz(52);S.y=0;S.yaw=-.15;S.pitch=0;S.battery=100;S.charges=0;S.torchOn=true;semSiren(false);play();
  say('EL SEMINARIO · Has saltado la valla. No dejes que te vean.',6);}
-function semResetGnomes(){for(const g of SM.gn){const[f,x,y,a]=g.p;Object.assign(g,{turnT:R(3,9),back:0,f,pitch:R(150,210),form:R(900,1300),wave:'sawtooth',rate:R(.42,.55),y:sBase(f,x,y)+1,x:swx(x),z:swz(y),face:a,base:a,st:'guard',lost:0,sus:0,seen:false,blind:0,ph:0,scanT:R(0,6)});g.mesh.position.set(g.x,sBase(f,x,y),g.z);g.mesh.rotation.y=a;g.mesh.geometry=SM.geoIdle;}}
+function semResetGnomes(){for(const g of SM.gn){const[f,x,y,a]=g.p;Object.assign(g,{turnT:R(3,9),back:0,pt:1,wait:R(0,3),bk:0,f,pitch:R(150,210),form:R(900,1300),wave:'sawtooth',rate:R(.42,.55),y:sBase(f,x,y)+1,x:swx(x),z:swz(y),face:a,base:a,st:'guard',lost:0,sus:0,seen:false,blind:0,ph:0,scanT:R(0,6)});g.mesh.position.set(g.x,sBase(f,x,y),g.z);g.mesh.rotation.y=a;g.mesh.geometry=SM.geoIdle;}}
 function semCollide(){const f=S.sm.f,T=SM.T;const push=(o,r)=>{const tx=stx(o.x),ty=sty(o.z);for(let y=ty-1;y<=ty+1;y++)for(let x=tx-1;x<=tx+1;x++){if(swalk(f,x,y))continue;const x0=swx(x)-T/2-r,x1=swx(x)+T/2+r,z0=swz(y)-T/2-r,z1=swz(y)+T/2+r;
   if(o.x>x0&&o.x<x1&&o.z>z0&&o.z<z1){const l=o.x-x0,rr2=x1-o.x,t=o.z-z0,b=z1-o.z,mn=Math.min(l,rr2,t,b);if(mn===l)o.x=x0;else if(mn===rr2)o.x=x1;else if(mn===t)o.z=z0;else o.z=z1;}}};
  push(S,.3);for(const b of SM.box){if(b.f!==f)continue;if(S.x>b.x0-.3&&S.x<b.x1+.3&&S.z>b.z0-.3&&S.z<b.z1+.3){const l=S.x-(b.x0-.3),r=(b.x1+.3)-S.x,t=S.z-(b.z0-.3),bo=(b.z1+.3)-S.z,mn=Math.min(l,r,t,bo);if(mn===l)S.x=b.x0-.3;else if(mn===r)S.x=b.x1+.3;else if(mn===t)S.z=b.z0-.3;else S.z=b.z1+.3;}}
@@ -2867,9 +2872,12 @@ function semUpdate(dt){S.time+=dt;const Tm=S.time;if(msgT>0){msgT-=dt;if(msgT<=0
   let tgx=null,tgz=null,spd=0;
   if(g.st==='chase'){if(!sees&&!sm.alarm){g.lost+=dt;if(g.lost>2.2||hid){g.st='back';}}
    if(gf===f&&g.st==='chase'){const F=getFlow(),tx=stx(g.x),ty=sty(g.z),W=SM.W;const v=F[tx+ty*W];if(v<9999){if(v<=1||sees&&dd<3){tgx=S.x;tgz=S.z;}else{let bv=v,bx=tx,by=ty;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=tx+a,Y=ty+b;if(X<0||Y<0||X>=W||Y>=SM.H)continue;const w=F[X+Y*W];if(w<bv){bv=w;bx=X;by=Y;}}tgx=swx(bx);tgz=swz(by);}spd=sm.alarm?3.9:3.5;}else g.st='back';}}
-  if(g.st==='back'){const F=g.home,tx=stx(g.x),ty=sty(g.z),W=SM.W,v=F[tx+ty*W];if(v===0||v>=9999){const hx=swx(g.p[1]),hz=swz(g.p[2]);if(Math.hypot(hx-g.x,hz-g.z)<.2){g.st='guard';g.face=g.base;}else{tgx=hx;tgz=hz;spd=2;}}
+  if(g.st==='back'){const F=g.home,tx=stx(g.x),ty=sty(g.z),W=SM.W,v=F[tx+ty*W];if(v===0||v>=9999){const hx=swx(g.p[1]),hz=swz(g.p[2]);if(Math.hypot(hx-g.x,hz-g.z)<.2){g.st='guard';g.pt=1;g.wait=R(1,2);g.base=g.face;g.bk=0;g.back=0;}else{tgx=hx;tgz=hz;spd=2;}}
    else{let bv=v,bx=tx,by=ty;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=tx+a,Y=ty+b;if(X<0||Y<0||X>=W||Y>=SM.H)continue;const w=F[X+Y*W];if(w<bv){bv=w;bx=X;by=Y;}}tgx=swx(bx);tgz=swz(by);spd=2;}}
-  if(g.st==='guard'){g.scanT+=dt;g.turnT-=dt;if(g.turnT<=0){g.back=(g.back+1)%4;g.turnT=g.back%2?R(4,6):R(6,9);}const tgt=g.back*Math.PI/2;g.bk=(g.bk||0)+wrap(tgt-(g.bk||0))*Math.min(1,dt*2.5);g.face=g.base+g.bk+Math.sin(g.scanT*.55)*(g.back%2?.25:.6);m.geometry=SM.geoIdle;}
+  if(g.st==='guard'&&g.pb&&!(g.wait>0)){const F=g.pt?g.flowB:g.home,W=SM.W,tx=stx(g.x),ty=sty(g.z),v=F[tx+ty*W],ex=g.pt?swx(g.pb[0]):swx(g.p[1]),ez=g.pt?swz(g.pb[1]):swz(g.p[2]);
+   if(v===0||v>=9999){if(Math.hypot(ex-g.x,ez-g.z)<.15){g.pt=1-(g.pt||0);g.wait=R(2.5,4.5);g.back=0;g.turnT=R(1.5,2.5);g.base=g.face;g.bk=0;}else{tgx=ex;tgz=ez;spd=1.5;}}
+   else{let bv=v,bx=tx,by=ty;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=tx+a,Y=ty+b;if(X<0||Y<0||X>=W||Y>=SM.H)continue;const w=F[X+Y*W];if(w<bv){bv=w;bx=X;by=Y;}}tgx=swx(bx);tgz=swz(by);spd=1.5;}}
+  else if(g.st==='guard'){g.wait=(g.wait||0)-dt;g.scanT+=dt;g.turnT-=dt;if(g.turnT<=0){g.back=(g.back+1)%4;g.turnT=g.back%2?R(4,6):R(6,9);}const tgt=g.back*Math.PI/2;g.bk=(g.bk||0)+wrap(tgt-(g.bk||0))*Math.min(1,dt*2.5);g.face=g.base+g.bk+Math.sin(g.scanT*.55)*(g.back%2?.25:.6);m.geometry=SM.geoIdle;}
   if(tgx!==null){const vx=tgx-g.x,vz=tgz-g.z,l=Math.hypot(vx,vz)||1,s=Math.min(spd*dt,l);const nx=g.x+vx/l*s,nz2=g.z+vz/l*s;if(sgwalk(gf,stx(nx),sty(nz2))){g.x=nx;g.z=nz2;}g.face=Math.atan2(vx,vz);g.ph+=s/.5;m.geometry=SM.geoWalk[Math.floor(g.ph)%4];if(Math.random()<dt*.25)giggle(g,.7);}
   g.y=sBase(gf,stx(g.x),sty(g.z));m.position.set(g.x,g.y,g.z);g.y+=1;m.rotation.y=g.face;m.visible=Math.abs(gf-f)<=1;
   if(gf===f&&dd<1.05&&g.st==='chase'&&!hid&&!busy&&!S.ghost){semCaught();}
