@@ -2176,7 +2176,7 @@ function pkH(p,x,z){if(p.kind==='c')return Math.hypot(x-p.x,z-p.z)<p.r+.22?p.h:n
 function topAt(x,z,y){let best=-1e9,bp=null;for(const p of PK.pl){const hh=pkH(p,x,z);if(hh===null||hh>y+.35||hh<=best)continue;best=hh;bp=p;}return [best,bp];}
 const pkWP=p=>p.kind==='r'?[p.x1,p.z1]:[p.x,p.z];
 const pkNext=i=>{for(let k=i+1;k<PK.pl.length;k++)if(!PK.pl[k].dead)return PK.pl[k];return PK.pl[PK.pl.length-1];};
-function pkTouch(p){if(!p)return;if(p.tunnel){tunTouch(p);return true;}if(p.dead){if(p.zone==='gigante')giantLeap(p);return;}if(p.i>S.pk.last)S.pk.last=p.i;if(p.type==='goal'&&!S.pk.tp){S.pk.tp={t:0,from:p.i};S.slide=null;tone(523,523,.12,.1,'triangle');tone(784,784,.18,.1,'triangle',.1);tone(1047,1047,.3,.1,'triangle',.2);return true;}
+function pkTouch(p){if(!p)return;if(p.tunnel){tunTouch(p);return !!(p.pad||p.cut);}if(p.dead){if(p.zone==='gigante')giantLeap(p);return;}if(p.i>S.pk.last)S.pk.last=p.i;if(p.type==='goal'&&!S.pk.tp){S.pk.tp={t:0,from:p.i};S.slide=null;tone(523,523,.12,.1,'triangle');tone(784,784,.18,.1,'triangle',.1);tone(1047,1047,.3,.1,'triangle',.2);return true;}
  if(p.type==='zs'&&p.i>S.pk.cp){S.pk.cp=p.i;S.pk.cpTime=S.srT;S.pk.zsT=S.pk.zsT||{};S.pk.zsT[p.zone]=S.srT;}
  if(p.type==='cp'&&p.i>S.pk.cp){S.pk.cp=p.i;say('Punto de control',1.6);tone(660,660,.1,.08,'triangle');tone(990,990,.18,.08,'triangle',.1);}
  if(p.type==='top'&&!S.pk.done){parkFinish();return true;}
@@ -2220,7 +2220,7 @@ function parkUpdate(dt){S.time+=dt;pdTick(dt);if(msgT>0){msgT-=dt;if(msgT<=0)$('
   if(!falling&&!S.pk.done&&S.y<S.pk.lavaY+.05)parkDie('¡Te ha alcanzado la lava!');}
  if(PK.deep&&!S.pk.deep&&!S.pk.done&&PK.pl[S.pk.last]?.zone==='volcan'){const K=PK.deep;if(Math.hypot(S.x-K.bx,S.z-K.bz)<K.s2.r+3&&S.y<K.s2.h-2.5){S.pk.deep={st:'fall',t:0,v:Math.max(0,-S.vy),gT:0};PK.deepMesh.forEach(m=>m.visible=true);S.pk.fallT=0;S.air=false;S.vel={x:0,z:0};}}
  if(S.pk.deep){deepUpdate(dt);listener();return;}
- S.pk.tunT=(PK.tuns&&!S.pk.done)?tunWhich():null;const voidY=S.pk.tunT?S.pk.tunT.H-6:PK.def.zones?(S.pk.voidY??PK.minH-25):PK.def.lava?S.pk.lavaY:PK.def.ground?.8:PK.minH-25;
+ S.pk.tunT=(PK.tuns&&!S.pk.done)?tunWhich():null;if(S.pk.tunT&&!S.pk.cut){S.pk.tunT=null;if(!falling&&!S.free)parkDie('¡Caída mortal!');}const voidY=S.pk.tunT?S.pk.tunT.H-6:PK.def.zones?(S.pk.voidY??PK.minH-25):PK.def.lava?S.pk.lavaY:PK.def.ground?.8:PK.minH-25;
  if(falling){S.pk.fallT-=dt;S.dark=Math.min(1,1-S.pk.fallT/.7);if(S.pk.fallT<=0)parkRespawn();else if(S.y>voidY){S.vy-=GV*dt;S.y+=S.vy*dt;S.x+=S.vel.x*dt*.5;S.z+=S.vel.z*dt*.5;}}
  else{S.dark=Math.max(0,S.dark-dt*3);
   if(S.slide){S.slide.t+=dt;const k=S.slide.t/.7;if(k>=1){S.slide=null;S.slideCD=.3;}else{const sp=lerp(13,5.5,k*k);S.x+=S.slide.dx*sp*dt;S.z+=S.slide.dz*sp*dt;
