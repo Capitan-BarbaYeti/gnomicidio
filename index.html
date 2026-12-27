@@ -2156,7 +2156,14 @@ function tunUpdate(dt){const t=S.pk.tunT,G=PK.giant;const u=(S.x-t.sx)*t.ux+(S.z
   if(fr!==S.pk.gFr){S.pk.gFr=fr;if(fr===0||fr===2){SND.boom(.4);S.shake=Math.max(S.shake,.9);}}
   if(u-TG.d<3.5&&!S.pk.launch&&S.pk.fallT<=0)parkDie('¡El gigante te ha aplastado!');}
  else if(S.y<t.L)G.visible=false;}
-function tunTouch(p){if(p.pad||p.cut)S.pk.cut=true;if(p.pad){if(!S.pk.launch)tunLaunch();return;}if(p.cut&&p.tpFrom>=0&&!S.pk.tp){S.pk.tp={t:0,from:p.tpFrom};S.slide=null;tone(392,392,.12,.1,'triangle');tone(330,330,.18,.1,'triangle',.1);tone(262,262,.3,.1,'triangle',.2);say('Atajo',1.5);}}
+function cutAsk(p){S.mode='ask';const ul=()=>{if(S.mode==='ask'&&document.pointerLockElement){try{document.exitPointerLock();}catch(e){}}};ul();setTimeout(ul,150);setTimeout(ul,600);
+ let o=$('cutAsk');if(!o){o=document.createElement('div');o.id='cutAsk';o.style.cssText='position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,10,30,.55);z-index:99999;font-family:inherit';document.body.appendChild(o);}
+ const step=(q,yes)=>{o.innerHTML='<div style="background:#0d1a33;border:3px solid #5aa8ff;padding:22px 28px;text-align:center;color:#eaf3ff;font-size:20px;max-width:90vw"><div style="margin-bottom:18px">'+q+'</div><button data-r="1" style="font:inherit;padding:8px 22px;margin:0 8px;background:#5aa8ff;color:#06122a;border:0;cursor:pointer">Sí</button><button data-r="0" style="font:inherit;padding:8px 22px;margin:0 8px;background:#33405a;color:#eaf3ff;border:0;cursor:pointer">No</button></div>';o.style.display='flex';
+  o.onclick=e=>{const r=e.target.dataset?.r;if(r==null)return;SND.click();if(r==='1')yes();else no();};};
+ const done=()=>{o.style.display='none';o.onclick=null;play();};
+ const no=()=>{done();parkRespawn();say('Sigues en el modo normal.',2);};
+ step('¿Quieres cambiar al modo atajo?<br><span style="font-size:14px;color:#9fc4ff">Tu tiempo contará como récord con atajos (azul).</span>',()=>step('¿Seguro?',()=>{S.pk.cut=true;done();tunTouch(p);}));}
+function tunTouch(p){if((p.pad||p.cut)&&!S.pk.cut){if(S.mode==='play'&&!S.replay&&!S.test)cutAsk(p);else if(S.test)S.pk.cut=true;return;}if(p.pad){if(!S.pk.launch)tunLaunch();return;}if(p.cut&&p.tpFrom>=0&&!S.pk.tp){S.pk.tp={t:0,from:p.tpFrom};S.slide=null;tone(392,392,.12,.1,'triangle');tone(330,330,.18,.1,'triangle',.1);tone(262,262,.3,.1,'triangle',.2);say('Atajo',1.5);}}
 function tunLaunch(){const t=S.pk.tunT||PK.tuns.find(q=>q.giant),T=PK.top,GV=(MZ.gigante&&MZ.gigante.gravity)||PK.def.gravity||16,dh=T.h-t.H+3.5,vy=Math.sqrt(2*GV*dh),t1=vy/GV,t2=Math.sqrt(2*3.5/GV);
  S.pk.launch={t:0,T:t1+t2,sx:S.x,sz:S.z,sy:S.y,ex:T.x,ez:T.z,vy,GV};S.pk.viaTun=true;tone(140,620,.6,.25,'sine');nz(.5,.3,'lowpass',500);S.flash=.4;post.uniforms.flashC.value.set(.3,.5,1);}
 function tunReset(){S.pk.tunT=null;S.pk.tunG=null;S.pk.launch=null;S.pk.viaTun=false;}
