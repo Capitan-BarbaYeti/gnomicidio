@@ -1256,6 +1256,7 @@ addEventListener('keydown',e=>{keys[e.code]=true;if(S.dlc==='night'&&(S.mode==='
  if(e.code==='KeyQ'){if(S.dlc==='night')ntDoor('L');else if(S.dlc==='sem')semFlash();else if(S.dlc==='ruin')ruinFlash();else if(S.dlc==='arena')arenaFlash();else if(!S.dlc)doFlash();}
  if(e.code==='KeyM'&&!S.dlc&&S.mode==='play'){$('mapa').classList.toggle('on');SND.click();}
   if(e.code==='KeyM'&&S.dlc==='sem'&&S.mode==='play'){semMap();SND.click();}
+  if(e.code==='KeyM'&&S.dlc==='lvl'&&S.mode==='play'){lvMapToggle();SND.click();}
  if(e.code==='KeyE'){if(S.dlc==='night'){if(inOffice()||Math.hypot(S.x-nwx(17),S.z-nwx(20))<3)ntDoor('R');}else if(S.dlc==='sem')semUse();else if(S.dlc==='lvl')lvUse();else if(S.dlc==='ruin')ruinUse();else if(S.dlc==='arena')arenaUse();else if(!S.dlc)useKey();}
  if(e.code==='Space'&&(S.speed||S.dlc==='arena'||S.dlc==='lvl')){e.preventDefault();if(!e.repeat)jumpKey();}});
 addEventListener('keyup',e=>{keys[e.code]=false});
@@ -3450,7 +3451,7 @@ function lvBFS(G,W,H,s,ok){const D=new Int16Array(W*H).fill(-1),q=[s];D[s]=0;for
 
 function lvBuild(kind){
  const old=LV.scene;if(old){old.traverse(o=>{if(o.geometry&&!o.userData.shared)o.geometry.dispose();});}
- const rr=Math.random,sc=new THREE.Scene();LV.scene=sc;LV.kind=kind;LV.objs=[];LV.lockers=[];LV.items=[];LV.lights=[];LV.lost=LV.exit=LV.emer=LV.drain=LV.zbox=null;LV.drown=[];LV.act=null;
+ let _sd=kind==='pool'?7771:4041;const rr=()=>{_sd=(_sd*16807)%2147483647;return (_sd-1)/2147483646;},sc=new THREE.Scene();LV.scene=sc;LV.kind=kind;LV.objs=[];LV.lockers=[];LV.items=[];LV.lights=[];LV.lost=LV.exit=LV.emer=LV.drain=LV.zbox=null;LV.drown=[];LV.act=null;
  const P=kind==='pool';LV.W=LV.H=P?40:44;LV.CH=P?4.6:2.9;const W=LV.W,H=LV.H,T=LV.T,CH=LV.CH;
  const G=P?lvGenPool(rr):lvGenL0(rr);LV.G=G;
  // conservar solo lo alcanzable
@@ -3525,10 +3526,10 @@ function lvBuild(kind){
   // llaves
   const keyM=new THREE.MeshBasicMaterial({color:0xffd54a});
   for(const i of pick(7,9,7,onDry)){const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.TorusGeometry(.09,.025,6,12),keyM));const st2=new THREE.Mesh(new THREE.BoxGeometry(.04,.26,.03).translate(0,-.2,0),keyM);g.add(st2);g.add(new THREE.Mesh(new THREE.BoxGeometry(.09,.04,.03).translate(.05,-.29,0),keyM));
-   const L=new THREE.PointLight(0xffc840,3,3.5,2);L.position.y=.1;g.add(L);g.position.set(LV.wx(cx(i)),1.1,LV.wx(cy(i)));sc.add(g);LV.items.push({t:'key',x:g.position.x,z:g.position.z,g,taken:false});}
+   const L=new THREE.PointLight(0xffc840,5,6,1.6);L.position.y=.1;g.add(L);g.scale.setScalar(1.6);g.position.set(LV.wx(cx(i)),1.1,LV.wx(cy(i)));sc.add(g);LV.items.push({t:'key',x:g.position.x,z:g.position.z,g,taken:false});}
   // cuadros eléctricos
   for(const [k,i] of pick(5,8,9,(x,y)=>onDry(x,y)&&nWall(x,y).length).entries()){const x=cx(i),y=cy(i),ws=nWall(x,y);const[a,b]=ws[0];const g=new THREE.Group();g.position.set(LV.wx(x)+a*(T/2-.08),1.35,LV.wx(y)+b*(T/2-.08));g.rotation.y=Math.atan2(-a,-b);
-   g.add(new THREE.Mesh(new THREE.BoxGeometry(.55,.75,.14),LM(0x8a8a80)));const lv=new THREE.Mesh(new THREE.BoxGeometry(.06,.24,.06),LM(0x991a12));lv.position.set(0,.08,.1);g.add(lv);const led=new THREE.Mesh(new THREE.SphereGeometry(.03,6,4),new THREE.MeshBasicMaterial({color:0x40ff60}));led.position.set(.18,.28,.08);g.add(led);
+   g.add(new THREE.Mesh(new THREE.BoxGeometry(.55,.75,.14),LM(0x8a8a80)));const lv=new THREE.Mesh(new THREE.BoxGeometry(.06,.24,.06),LM(0x991a12));lv.position.set(0,.08,.1);g.add(lv);const led=new THREE.Mesh(new THREE.SphereGeometry(.03,6,4),new THREE.MeshBasicMaterial({color:0x40ff60}));led.position.set(.18,.28,.08);g.add(led);const pl2=new THREE.PointLight(0x60ff80,2.2,4.5,1.6);pl2.position.set(0,.2,.5);g.add(pl2);
    const pl=new THREE.Mesh(new THREE.PlaneGeometry(.34,.12),new THREE.MeshBasicMaterial({map:lvSign('ZONA '+(k+1),'#d8d4c0','#202020',96,32,'bold 18px monospace')}));pl.position.set(0,-.22,.075);g.add(pl);
    sc.add(g);LV.items.push({t:'panel',k,x:g.position.x,z:g.position.z,g,lv,led,taken:false});}
   // salida
@@ -3582,16 +3583,16 @@ function lvStart(kind,egg){initAudio();if(!egg){newGame();}else{try{saveGame();}
  S.lv={kind,t:0,keys:0,panels:0,valves:0,g:{st:'wait',t:egg?7:5,x:0,z:0,vx:0,vz:0,ph:0,flowT:0,lost:0,stepT:0},F:null,hide:null,cine:null,catch:null,sink:0,drain:0,giggT:3,flick:0,uw:0,fallIn:egg?1.6:0,deaths:0,egg:!!egg};
  if(kind==='pool'){const F=lvFound();if(!LS.get('raices.lvl.pool',0))LS.set('raices.lvl.pool',1);}
  lvSound(true);play();$('comp').style.display='none';
- say(kind==='pool'?'Poolrooms. Huele a cloro. Busca las 4 válvulas rojas.':'Nivel 0. Busca 7 llaves y la salida. No dejes que te alcance.',4.5);lvHudUp();}
-function lvStop(){lvSound(false);lvSlats(false);const h=$('lvHud');if(h)h.style.display='none';$('prompt').textContent='';if(LV.cm)LV.cm.visible=false;}
+ say(kind==='pool'?'Poolrooms. Huele a cloro. Busca las 4 válvulas rojas. [M] mapa':'Nivel 0. Busca 7 llaves y la salida. [M] abre el mapa.',4.5);lvHudUp();}
+function lvStop(){lvSound(false);lvSlats(false);if(LV.mapOn)lvMapToggle(false);const h=$('lvHud');if(h)h.style.display='none';$('prompt').textContent='';if(LV.cm)LV.cm.visible=false;}
 function lvHudUp(){const h=lvHud(),L=S.lv;h.style.display=(S.dlc==='lvl'&&!L.cine)?'block':'none';
  h.innerHTML=L.kind==='pool'?`POOLROOMS<br>Válvulas ${L.valves}/4`+(L.valves>=4?'<br><span style="color:#9fe">La gran piscina se vacía. Baja al desagüe.</span>':''):`NIVEL 0<br>Llaves ${L.keys}/7 · Cuadros ${L.panels}/5`+(L.keys>=7?'<br><span style="color:#bfffb8">Busca la puerta EXIT</span>':'')+(L.panels>=5?'<br><span style="color:#ffb0a0">Busca la luz roja</span>':'');}
 function lvSound(on){if(!AC)return;if(on&&!LV.hum){const o=AC.createOscillator(),o2=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.value=LV.kind==='pool'?50:60;o2.type='sawtooth';o2.frequency.value=LV.kind==='pool'?100.6:120.4;f.type='lowpass';f.frequency.value=LV.kind==='pool'?420:900;g.gain.value=LV.kind==='pool'?.018:.026;o.connect(f);o2.connect(f);f.connect(g);g.connect(busFX);o.start();o2.start();LV.hum={o,o2,g};}
  else if(!on&&LV.hum){const h=LV.hum;LV.hum=null;h.g.gain.setTargetAtTime(0,AC.currentTime,.1);setTimeout(()=>{try{h.o.stop();h.o2.stop();}catch(e){}},600);}}
 
 /* ---------- colisiones y visión ---------- */
-function lvPush(o,r){const T=LV.T,tx=LV.tx(o.x),ty=LV.tx(o.z);let hit=false;for(let y=ty-1;y<=ty+1;y++)for(let x=tx-1;x<=tx+1;x++){if(lvWalk(x,y))continue;const x0=LV.wx(x)-T/2-r,x1=LV.wx(x)+T/2+r,z0=LV.wx(y)-T/2-r,z1=LV.wx(y)+T/2+r;
-  if(o.x>x0&&o.x<x1&&o.z>z0&&o.z<z1){const l=o.x-x0,rr2=x1-o.x,t=o.z-z0,b=z1-o.z,mn=Math.min(l,rr2,t,b);if(mn===l){o.x=x0;hit='x';}else if(mn===rr2){o.x=x1;hit='x';}else if(mn===t){o.z=z0;hit='z';}else{o.z=z1;hit='z';}}}return hit;}
+function lvPush(o,r){const T=LV.T,tx=LV.tx(o.x),ty=LV.tx(o.z);let hit=0;for(let y=ty-1;y<=ty+1;y++)for(let x=tx-1;x<=tx+1;x++){if(lvWalk(x,y))continue;const x0=LV.wx(x)-T/2-r,x1=LV.wx(x)+T/2+r,z0=LV.wx(y)-T/2-r,z1=LV.wx(y)+T/2+r;
+  if(o.x>x0&&o.x<x1&&o.z>z0&&o.z<z1){const l=o.x-x0,rr2=x1-o.x,t=o.z-z0,b=z1-o.z,mn=Math.min(l,rr2,t,b);if(mn===l){o.x=x0;hit|=1;}else if(mn===rr2){o.x=x1;hit|=1;}else if(mn===t){o.z=z0;hit|=2;}else{o.z=z1;hit|=2;}}}return hit;}
 function lvPushG(o,r,ok){const T=LV.T,tx=LV.tx(o.x),ty=LV.tx(o.z);for(let y=ty-1;y<=ty+1;y++)for(let x=tx-1;x<=tx+1;x++){if(ok(x,y))continue;const x0=LV.wx(x)-T/2-r,x1=LV.wx(x)+T/2+r,z0=LV.wx(y)-T/2-r,z1=LV.wx(y)+T/2+r;
   if(o.x>x0&&o.x<x1&&o.z>z0&&o.z<z1){const l=o.x-x0,rr2=x1-o.x,t=o.z-z0,b=z1-o.z,mn=Math.min(l,rr2,t,b);if(mn===l)o.x=x0;else if(mn===rr2)o.x=x1;else if(mn===t)o.z=z0;else o.z=z1;}}}
 function lvLOS(ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/.4);for(let i=1;i<n;i++){const k=i/n;if(!lvWalk(LV.tx(ax+(bx-ax)*k),LV.tx(az+(bz-az)*k)))return false;}return true;}
@@ -3634,7 +3635,7 @@ function lvUpdate(dt){const L=S.lv;L.t+=dt;S.time+=dt;if(msgT>0){msgT-=dt;if(msg
      else{S.hops=0;nz(.08,.1,'lowpass',380);}}}
    else{if(S.y>fl+.05){S.air=true;S.vy=0;}else S.y=fl;}
   }
-  const ox=S.x,oz=S.z;S.x+=S.vel.x*dt;S.z+=S.vel.z*dt;const hit=lvPush(S,.3);if(hit==='x')S.vel.x*=.2;if(hit==='z')S.vel.z*=.2;
+  const ox=S.x,oz=S.z;S.x+=S.vel.x*dt;S.z+=S.vel.z*dt;const hit=lvPush(S,.3);if(hit&1)S.vel.x=0;if(hit&2)S.vel.z=0;
   // muro de ladrillos
   if(LV.lost){const Lo=LV.lost,dx=S.x-Lo.x,dz=S.z-Lo.z,dd=Math.hypot(dx,dz);if(dd<2.4)Lo.open=Math.min(1,Lo.open+dt*1.5);Lo.piv.rotation.y=-Lo.open*1.75;
    if(dd<.75&&d&&(d.x*-Lo.nx+d.z*-Lo.nz)>.5){L.clip={t:0};tone(80,30,1.2,.3,'sawtooth');nz(1,.3,'lowpass',500);}}
@@ -3646,7 +3647,7 @@ function lvUpdate(dt){const L=S.lv;L.t+=dt;S.time+=dt;if(msgT>0){msgT-=dt;if(msg
  if(LV.kind==='pool'){const s=LV.scene;if(L.uw){s.fog.color.setHex(0x0a3a48);s.fog.density=lerp(.12,.35,Math.min(1,L.sink/9));s.background.setHex(0x06222c);}else{s.fog.color.setHex(0x9fbcc4);s.fog.density=.024;s.background.setHex(0x9fbcc4);}}
  if(L.drain>0&&L.drain<1){L.drain=Math.min(1,L.drain+dt/7);LV.bigWater.position.y=-L.drain*4;if(Math.random()<dt*4)nz(.4,.08,'lowpass',260);if(L.drain>=1){say('La gran piscina se ha vaciado. Baja al desagüe del fondo.',4);lvHudUp();}}
  if(LV.drain&&L.drain>=1&&Math.hypot(S.x-LV.drain.x,S.z-LV.drain.z)<1.1&&S.y<-3.5){lvEnd('desague');return;}
- lvInteract();lvLights(dt);
+ lvInteract();lvLights(dt);if(LV.mapOn&&LV.mapC)lvMapDraw(LV.mapC.getContext('2d'),640,false);
  lvGnome(dt);if(P)lvDrown(dt);
  if(L.catch||L.cine)return;
  listener();}
@@ -3663,7 +3664,7 @@ function lvInteract(){const L=S.lv,P=$('prompt');let best=null,bd=9;const cand=(
  if(L.hide){P.textContent='[E] Salir de la taquilla';return;}
  for(const it of LV.items){if(it.taken)continue;const d=Math.hypot(it.x-S.x,it.z-S.z);
   if(it.t==='key'){it.g.rotation.y+=.05;it.g.position.y=1.1+Math.sin(S.time*3+it.x)*.08;if(d<1.1){it.taken=true;it.g.visible=false;L.keys++;SND.pick();tone(660,990,.25,.12,'triangle');say(L.keys<7?'Llave '+L.keys+' de 7.':'¡Las 7 llaves! Busca la puerta EXIT.',2.5);lvHudUp();}}
-  else if(it.t==='panel'&&d<1.6)cand(d,'[E] Bajar el interruptor (zona '+(it.k+1)+')',()=>{it.taken=true;it.lv.rotation.x=2.6;it.led.material.color.setHex(0xff2010);L.panels++;tone(90,40,.6,.3,'square');nz(.4,.3,'lowpass',500);S.flash=.25;post.uniforms.flashC.value.set(.1,.08,.02);S.shake=.4;
+  else if(it.t==='panel'&&d<1.6)cand(d,'[E] Bajar el interruptor (zona '+(it.k+1)+')',()=>{it.taken=true;it.lv.rotation.x=2.6;it.led.material.color.setHex(0xff2010);it.g.children.forEach(c=>{if(c.isPointLight)c.color.setHex(0xff3020);});L.panels++;tone(90,40,.6,.3,'square');nz(.4,.3,'lowpass',500);S.flash=.25;post.uniforms.flashC.value.set(.1,.08,.02);S.shake=.4;
    say(L.panels<5?'Se apaga una zona. El gnomo se vuelve más torpe a oscuras.':'Todo apagado... al fondo brilla una luz roja.',3);lvHudUp();});
   else if(it.t==='valve'&&d<1.6)cand(d,'[E] Girar la válvula',()=>{it.taken=true;L.valves++;tone(120,70,1.2,.2,'sawtooth');nz(1.4,.2,'lowpass',400);it.spin=1.6;
    say(L.valves<4?'Válvula '+L.valves+' de 4. Se oye el agua correr.':'Las 4 válvulas. La gran piscina se está vaciando...',3);if(L.valves>=4)L.drain=.001;lvHudUp();});}
@@ -3716,7 +3717,7 @@ function lvStep(g,F){const W=LV.W,cx=LV.tx(g.x),cy=LV.tx(g.z);let best=[cx,cy],b
  // mirar dos casillas más allá para cortar esquinas si se ve
  let b2=best;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=best[0]+a,Y=best[1]+b;if(!lvGWalk(X,Y))continue;const v=F[X+Y*W];if(v<bv&&lvLOS(g.x,g.z,LV.wx(X),LV.wx(Y))){bv=v;b2=[X,Y];}}
  return [LV.wx(b2[0]),LV.wx(b2[1])];}
-function lvCaught(){const L=S.lv;if(L.catch||L.cine)return;L.catch={t:0};S.vel={x:0,z:0};S.slide=null;lvSlats(false);$('prompt').textContent='';SND.sting&&SND.sting();S.shake=.6;giggle(fakeG(L.g.x,L.g.z,.6),1.5,true,'tri');}
+function lvCaught(){const L=S.lv;if(L.catch||L.cine)return;L.catch={t:0};S.vel={x:0,z:0};S.slide=null;lvSlats(false);if(LV.mapOn)lvMapToggle(false);$('prompt').textContent='';SND.sting&&SND.sting();S.shake=.6;giggle(fakeG(L.g.x,L.g.z,.6),1.5,true,'tri');}
 function lvCatch(dt){const L=S.lv,c=L.catch,g=L.g,m=LV.cm;c.t+=dt;const ax=g.x-S.x,az=g.z-S.z;S.yaw+=wrap(Math.atan2(-ax,-az)-S.yaw)*Math.min(1,dt*9);S.pitch+=(-.25-S.pitch)*Math.min(1,dt*5);
  const k=Math.min(1,c.t*2.5);const dd=lerp(Math.max(.5,Math.hypot(ax,az)),.42,k);const a=Math.atan2(g.x-S.x,g.z-S.z);g.x=S.x+Math.sin(a)*dd;g.z=S.z+Math.cos(a)*dd;m.position.set(g.x,lerp(0,.35,k),g.z);m.rotation.y=Math.atan2(S.x-g.x,S.z-g.z);m.geometry=lvGeos().idle;
  camera.position.set(S.x,S.y+1.55-c.t*.25,S.z);dlcCam(false,0);S.dark=Math.min(1,Math.max(0,(c.t-.6)/1.6));
@@ -3753,7 +3754,7 @@ function lvClip(dt){const L=S.lv,c=L.clip;c.t+=dt;S.shake=Math.max(S.shake,.5);c
 
 /* ---------- finales ---------- */
 function lvEnd(id){const L=S.lv;if(L.cine)return;const F=lvFound();if(!F.includes(id)){F.push(id);LS.set('raices.lvl',F);}
- L.cine={id,t:0,st:{}};lvSlats(false);$('prompt').textContent='';hudVis(false);lvHudUp();S.vel={x:0,z:0};S.slide=null;LV.cm.visible=L.g.st!=='wait'&&id!=='sinfondo';}
+ L.cine={id,t:0,st:{}};lvSlats(false);if(LV.mapOn)lvMapToggle(false);$('prompt').textContent='';hudVis(false);lvHudUp();S.vel={x:0,z:0};S.slide=null;LV.cm.visible=L.g.st!=='wait'&&id!=='sinfondo';}
 function lvCineCard(){const L=S.lv,c=L.cine,[name,lvl]=LVEND[c.id];const st=c.st;for(const k of['gl','pl','gm','h','eg','tube','wt','tl'])if(st[k]&&st[k].parent)st[k].parent.remove(st[k]);(st.ring||[]).forEach(m=>m.parent&&m.parent.remove(m));(st.bub||[]).forEach(b=>b.m.parent&&b.m.parent.remove(b.m));lvStop();S.mode='card';
  const sub={salida:'Saliste. ¿O es lo que él quiere que creas?',apagon:'A oscuras no te persiguen. Te esperan.',desague:'El agua siempre encuentra la salida.',sinfondo:'Algunas piscinas no tienen fondo. Esta tenía ojos.'}[c.id];
  if(document.pointerLockElement===canvas){ignoreUnlock=true;try{document.exitPointerLock();}catch(e){}}
@@ -3836,6 +3837,25 @@ function lvEggTick(dt){if(S.dlc||S.speed||S.mode!=='play'||S.caught||S.free)retu
  if(k>3.5&&!S.lvEggS){S.lvEggS=1;tone(120,240,3,.06,'sawtooth');}
  if(k>6.5){S.lvEgg=0;S.lvEggS=0;LS.set('raices.lvl.open',1);S.dark=1;nz(1.2,.4,'lowpass',300);tone(90,30,1.4,.3,'sawtooth');lvStart('l0',true);}}
 const _lvV=new THREE.Vector3(),_lvV2=new THREE.Vector3();
+function lvMapToggle(v){let m=$('lvMap');if(!m){m=document.createElement('div');m.id='lvMap';m.style.cssText='position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(0,0,0,.55);z-index:25;pointer-events:none';
+  const c=document.createElement('canvas');c.width=c.height=640;c.style.cssText='width:min(82vh,92vw);height:min(82vh,92vw);image-rendering:pixelated;border:3px solid #c8b660;box-shadow:0 0 30px #000';m.appendChild(c);
+  const t=document.createElement('div');t.style.cssText='color:#f4efd0;font:15px "VT323",monospace;margin-top:8px;text-shadow:0 0 4px #000';m.appendChild(t);document.body.appendChild(m);LV.mapC=c;LV.mapT=t;}
+ LV.mapOn=v===undefined?!LV.mapOn:v;m.style.display=LV.mapOn?'flex':'none';if(LV.mapOn)lvMapDraw(LV.mapC.getContext('2d'),640,false);}
+function lvMapDraw(x,N,full){const W=LV.W,H=LV.H,cs=N/W,P=LV.kind==='pool',L=S.lv||{keys:0,panels:0,valves:0,drain:0};
+ x.fillStyle='#0b0a06';x.fillRect(0,0,N,N);
+ for(let y=0;y<H;y++)for(let X=0;X<W;X++){const c=LV.G[y][X];if(c==='#')continue;x.fillStyle=c==='.'?(P?'#cfdde2':'#c9b862'):c==='w'?'#8fcfe0':c==='Z'?'#062030':(c==='B'&&L.drain>=1)?'#8a9aa0':'#3f9ab8';x.fillRect(X*cs,y*cs,cs+.5,cs+.5);}
+ const px=v=>(v/LV.T+W/2)*cs;
+ const dot=(X,Z,col,r,txt)=>{x.fillStyle='#000';x.beginPath();x.arc(px(X),px(Z),r+2,0,7);x.fill();x.fillStyle=col;x.beginPath();x.arc(px(X),px(Z),r,0,7);x.fill();if(txt){x.fillStyle='#000';x.font='bold '+Math.round(r*1.4)+'px monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,px(X),px(Z)+1);}};
+ for(const lk of LV.lockers){x.fillStyle='#6a6a62';x.fillRect(px(lk.x)-cs*.25,px(lk.z)-cs*.25,cs*.5,cs*.5);}
+ for(const it of LV.items){if(it.taken&&it.t==='key')continue;if(it.t==='key')dot(it.x,it.z,'#ffd54a',cs*.42,'');else if(it.t==='panel')dot(it.x,it.z,it.taken?'#5a2a20':'#ff8a2a',cs*.45,String(it.k+1));else if(it.t==='valve')dot(it.x,it.z,it.taken?'#6a3a34':'#e8301c',cs*.45,'V');}
+ if(LV.exit)dot(LV.exit.x,LV.exit.z,'#2cff60',cs*.55,'E');
+ if(LV.emer&&(full||L.panels>=5))dot(LV.emer.x,LV.emer.z,'#ff2a1a',cs*.5,'S');
+ if(LV.drain)dot(LV.drain.x,LV.drain.z,'#101418',cs*.5,'');
+ if(LV.zbox){x.fillStyle='#bfe8ff';x.font='bold '+Math.round(cs*1.6)+'px monospace';x.textAlign='center';x.textBaseline='middle';x.fillText('∞',px((LV.zbox.x0+LV.zbox.x1)/2),px((LV.zbox.z0+LV.zbox.z1)/2));}
+ if(full&&LV.lost)dot(LV.lost.x,LV.lost.z,'#c040ff',cs*.55,'?');
+ if(full){const[sx,sy]=LV.start;dot(LV.wx(sx),LV.wx(sy),'#ffffff',cs*.45,'');}
+ else if(S.lv){const X=px(S.x),Z=px(S.z),a=S.yaw;x.save();x.translate(X,Z);x.rotate(-a);x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.moveTo(0,-cs*.9);x.lineTo(cs*.55,cs*.6);x.lineTo(-cs*.55,cs*.6);x.closePath();x.fill();x.stroke();x.restore();}
+ if(LV.mapT&&!full)LV.mapT.innerHTML=P?'<span style="color:#e8301c">● V</span> válvulas &nbsp; <span style="color:#3f9ab8">■</span> agua honda &nbsp; <span style="color:#bfe8ff">∞</span> sin fondo &nbsp; ▪ taquillas &nbsp; [M] cerrar':'<span style="color:#ffd54a">●</span> llaves &nbsp; <span style="color:#ff8a2a">●</span> cuadros &nbsp; <span style="color:#2cff60">E</span> salida &nbsp; ▪ taquillas &nbsp; [M] cerrar';}
 function lvPanel(p){const mk=dlcMk(p),F=lvFound();p.innerHTML='<h2>NIVEL 0</h2><p style="opacity:.7;font-size:.8em;margin:.2em 0 .8em">Backrooms con movimiento de speedrun. Sprint, deslizar (clic) y saltos encadenados. Escóndete en las taquillas.</p>';
  mk('Nivel 0',()=>lvStart('l0'),['salida','apagon'].filter(x=>F.includes(x)).length+'/2');
  if(LS.get('raices.lvl.pool',0))mk('Poolrooms',()=>lvStart('pool'),['desague','sinfondo'].filter(x=>F.includes(x)).length+'/2');else mk('???',()=>{say('Hay una puerta perdida en el Nivel 0...',3);},'');
