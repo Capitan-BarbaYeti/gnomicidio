@@ -3629,7 +3629,7 @@ function lvUpdate(dt){const L=S.lv;L.t+=dt;S.time+=dt;if(msgT>0){msgT-=dt;if(msg
     else{const nm=vm*Math.exp(-9*dt);if(nm<.1){S.vel.x=S.vel.z=0;}else{S.vel.x*=nm/vm;S.vel.z*=nm/vm;}}}
    const fl=lvFloor(S.x,S.z);
    if(S.air){S.vy-=16*dt;S.y+=S.vy*dt;if(S.y+1.75>LV.CH){S.y=LV.CH-1.75;S.vy=Math.min(0,S.vy);}
-    const f2=lvFloor(S.x,S.z);if(S.vy<=0&&S.y<=Math.max(f2,-1.7)){S.y=Math.max(f2,-1.7);S.air=false;S.vy=0;
+    const f2=lvFloor(S.x,S.z),fl2=f2<-100?-1.7:f2;if(S.vy<=0&&S.y<=fl2){S.y=fl2;S.air=false;S.vy=0;
      if(lvDeep(lvC(LV.tx(S.x),LV.tx(S.z)))&&!(lvC(LV.tx(S.x),LV.tx(S.z))==='B'&&L.drain>=1)){nz(.5,.3,'lowpass',700);tone(200,60,.4,.15,'sine');S.hops=0;}
      else if(keys.Space||S.jumpBuf>0){S.jumpBuf=0;S.vy=5.0;S.air=true;S.y+=.002;const m=Math.hypot(S.vel.x,S.vel.z);if(m>.1){const nm=Math.min(18,m*1.07+.3);S.vel.x*=nm/m;S.vel.z*=nm/m;}S.hops++;S.hopMax=Math.max(S.hopMax,S.hops);tone(220+Math.min(S.hops,12)*40,520+Math.min(S.hops,12)*60,.12,.07,'triangle');}
      else{S.hops=0;nz(.08,.1,'lowpass',380);}}}
