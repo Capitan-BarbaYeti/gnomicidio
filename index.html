@@ -74,6 +74,8 @@ h1{font:clamp(24px,4.6vw,42px)/1 'Press Start 2P',monospace;color:#b3281d;margin
 #tbtns{position:absolute;right:4vmin;bottom:12vmin;width:34vmin;height:30vmin}
 .tb{position:absolute;width:13vmin;height:13vmin;border-radius:50%;background:rgba(163,38,28,.35);border:2px solid rgba(255,210,58,.6);color:#f4e6c0;font:2vmin 'Press Start 2P',monospace;display:grid;place-items:center;text-align:center;line-height:1.4;text-shadow:0 0 3px #000}
 .tb.on{background:rgba(255,210,58,.45)}
+#tuse{left:50%;right:auto;bottom:auto;top:51%;transform:translateX(-50%);width:max-content;max-width:52vw;height:auto;min-height:48px;padding:8px 20px;border-radius:10px;background:rgba(6,30,18,.9);border:2px solid #4fd08a;color:#eaffea;font:clamp(20px,5.4vmin,30px)/1.1 'VT323',monospace;display:none;box-shadow:0 0 14px rgba(70,255,150,.35);z-index:2}
+#tuse.on{background:#2f8f5a}
 #tpause{position:absolute;left:3vmin;top:3vmin;width:9vmin;height:9vmin;border-radius:12px;background:rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.35);color:#fff;font:2.4vmin 'Press Start 2P',monospace;display:grid;place-items:center}
 #hud{left:18px;bottom:14px;font-size:20px;color:#8d8576;opacity:.8;text-shadow:0 0 4px #000}
 .bar{display:inline-block;width:110px;height:9px;border:1px solid #5b554b;vertical-align:middle;margin-left:8px}
@@ -1284,7 +1286,7 @@ addEventListener('keyup',e=>{keys[e.code]=false});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 /* ---------- controles de teléfono ---------- */
 const TCH={el:null,joy:null,sig:'',combo:false,touches:{},jv:[0,0]};
-function phoneBuild(){const d=document.createElement('div');d.id='touch';d.innerHTML='<div id="tjoy"><div id="tknob"></div></div><div id="tbtns"></div><div id="tpause">II</div>';document.body.appendChild(d);TCH.el=d;
+function phoneBuild(){const d=document.createElement('div');d.id='touch';d.innerHTML='<div id="tjoy"><div id="tknob"></div></div><div id="tbtns"></div><div id="tuse" class="tb" data-a="use"></div><div id="tpause">II</div>';document.body.appendChild(d);TCH.el=d;
  const kd=c=>dispatchEvent(new KeyboardEvent('keydown',{code:c})),ku=c=>dispatchEvent(new KeyboardEvent('keyup',{code:c}));TCH.kd=kd;TCH.ku=ku;
  const setDir=(x,y)=>{TCH.jv=[x,y];const pad=OPTS.phone==='pad',m=Math.hypot(x,y);let up,dn,lf,rt;if(pad){up=y<-.35;dn=y>.35;lf=x<-.35;rt=x>.35;}else{up=y<-.38;dn=y>.38;lf=x<-.38;rt=x>.38;}
   keys.KeyW=up;keys.KeyS=dn;keys.KeyA=lf;keys.KeyD=rt;keys.ShiftLeft=m>.15&&(pad?!!(S.speed||S.dlc):m>.75);
@@ -1293,17 +1295,18 @@ function phoneBuild(){const d=document.createElement('div');d.id='touch';d.inner
  d.addEventListener('touchstart',e=>{e.preventDefault();initAudio();for(const t of e.changedTouches){const el=document.elementFromPoint(t.clientX,t.clientY);
    if(el&&el.id==='tpause'){if(S.mode==='play')openMenu('pause');continue;}
    const jr=$('tjoy').getBoundingClientRect();if(t.clientX<innerWidth*.45&&t.clientY>jr.top-innerHeight*.15&&!TCH.joy){TCH.joy=t.identifier;joyAt(t);continue;}
-   const b=el&&el.closest&&el.closest('.tb');TCH.touches[t.identifier]={x:t.clientX,y:t.clientY,b:b?b.dataset.a:null};if(b){b.classList.add('on');phoneAct(b.dataset.a,true);}}},{passive:false});
+   const b=el&&el.closest&&el.closest('.tb');TCH.touches[t.identifier]={x:t.clientX,y:t.clientY,b:b?b.dataset.a:null,x0:t.clientX,y0:t.clientY,t0:performance.now()};if(b){b.classList.add('on');phoneAct(b.dataset.a,true);}}},{passive:false});
  d.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){if(t.identifier===TCH.joy){joyAt(t);continue;}const o=TCH.touches[t.identifier];if(!o)continue;
    if(S.mode==='play'){S.yaw-=(t.clientX-o.x)*.006*OPTS.sens;S.pitch=Math.max(-1.35,Math.min(1.35,S.pitch-(t.clientY-o.y)*.006*OPTS.sens));}o.x=t.clientX;o.y=t.clientY;}},{passive:false});
- const end=e=>{e.preventDefault();for(const t of e.changedTouches){if(t.identifier===TCH.joy){TCH.joy=null;setDir(0,0);continue;}const o=TCH.touches[t.identifier];if(!o)continue;delete TCH.touches[t.identifier];
+ const end=e=>{e.preventDefault();for(const t of e.changedTouches){if(t.identifier===TCH.joy){TCH.joy=null;setDir(0,0);continue;}const o=TCH.touches[t.identifier];if(!o)continue;delete TCH.touches[t.identifier];if(!o.b&&(S.dlc==='sala'||S.dlc==='playa')&&S.mode==='play'&&e.type==='touchend'&&performance.now()-o.t0<280&&Math.hypot(t.clientX-o.x0,t.clientY-o.y0)<12)phoneAct('use',true);
    if(o.b){phoneAct(o.b,false);const still=Object.values(TCH.touches).some(q=>q.b===o.b);if(!still)d.querySelectorAll('.tb[data-a="'+o.b+'"]').forEach(x=>x.classList.remove('on'));}}};
  d.addEventListener('touchend',end,{passive:false});d.addEventListener('touchcancel',end,{passive:false});}
 function phoneAct(a,down){const kd=TCH.kd,ku=TCH.ku;
  if(a==='combo'){TCH.combo=down;if(down&&!S.air)slide();return;}if(!down){if(a==='jump')ku('Space');return;}
  if(a==='jump')kd('Space');else if(a==='dash')slide();else if(a==='use'){kd('KeyE');ku('KeyE');}else if(a==='flash'){kd('KeyQ');ku('KeyQ');}else if(a==='torch'){kd('KeyF');ku('KeyF');}else if(a==='map'){kd('KeyM');ku('KeyM');}else if(a==='fire'){if(S.dlc==='ruin')ruinFire();}}
 function phoneTick(){const on=!!OPTS.phone&&S.mode==='play';if(!TCH.el){if(!OPTS.phone)return;phoneBuild();}TCH.el.style.display=on?'block':'none';
- if(!on){if(TCH.joy!=null||TCH.combo){TCH.joy=null;TCH.combo=false;TCH.setDir(0,0);}return;}
+ if(!on){$('prompt').style.visibility='';if(TCH.joy!=null||TCH.combo){TCH.joy=null;TCH.combo=false;TCH.setDir(0,0);}return;}
+ {const q=$('prompt').textContent,u=$('tuse'),v=q.startsWith('[E] ')&&!/^\[E\] Mant/.test(q)&&S.dlc!=='night';if(v&&u.textContent!==q.slice(4))u.textContent=q.slice(4);u.style.display=v?'grid':'none';$('prompt').style.visibility=v?'hidden':'';}
  $('tjoy').classList.toggle('pad',OPTS.phone==='pad');
  const mv=!!(S.speed||S.dlc==='arena'||S.dlc==='park'),sig=OPTS.phone+'|'+(mv?'mv':'x')+'|'+S.dlc+'|'+!!S.speed;
  if(sig!==TCH.sig){TCH.sig=sig;const B=$('tbtns');let L;
@@ -1315,6 +1318,8 @@ function phoneTick(){const on=!!OPTS.phone&&S.mode==='play';if(!TCH.el){if(!OPTS
 canvas.addEventListener('mousedown',e=>{if(S.mode==='play'){if(S.dlc==='sala'||S.dlc==='playa'){if(document.pointerLockElement!==canvas)lock();else if(e.button===0)(S.dlc==='sala'?salaUse:playaUse)();return;}if(e.button===2){if(S.dlc==='sem')semFlash();else if(S.dlc==='ruin')ruinFlash();else if(S.dlc==='arena')arenaFlash();else if(!S.dlc)doFlash();}else if(document.pointerLockElement!==canvas)lock();else if(e.button===0&&(S.speed||S.dlc==='arena'||S.dlc==='lvl'))slide();else if(e.button===0&&S.dlc==='ruin')ruinFire();}});
 addEventListener('mousedown',()=>{if(S.mode==='card'&&S.cardAt&&performance.now()>S.cardAt)cardDone();});
 $('note').addEventListener('click',closeNote);
+canvas.addEventListener('touchstart',e=>{if(OPTS.phone||S.mode!=='play'||VR.on||/OculusBrowser/.test(navigator.userAgent))return;e.preventDefault();setOpt('phone','joy');say('Controles de teléfono activados. Puedes cambiarlos en Opciones.',4);},{passive:false});
+if(matchMedia('(hover:none) and (pointer:coarse)').matches&&!/OculusBrowser/.test(navigator.userAgent)){const q=document.querySelector('#note small');if(q)q.textContent='Toca para seguir';}
 function closeNote(){$('note').style.display='none';if(S.mode==='read')S.mode='play';}
 
 /* ================= ACCIONES ================= */
@@ -4455,7 +4460,7 @@ function sub(t){const e=$('capS');e.textContent=t||'';e.style.display=t?'block':
 /* al final de cada fotograma de la sala */
 function bodTick(dt,free){const L=S.sl;
  // qué tienes delante
- L.hot=null;if(free&&!L.near){let bd=9;for(const c of bodCosas()){const dx=c[0]-S.x,dz=c[1]-S.z,d=Math.hypot(dx,dz);if(d>c[2]||Math.abs(wrap(Math.atan2(-dx,-dz)-S.yaw))>.75)continue;if(d<bd){bd=d;L.hot=c;}}if(L.hot)$('prompt').textContent='[E] '+L.hot[3];}if(msgT>0)$('prompt').style.top='62%';
+ L.hot=null;if(free&&!L.near){let bd=9;for(const c of bodCosas()){const dx=c[0]-S.x,dz=c[1]-S.z,d=Math.hypot(dx,dz);if(d>c[2]+(OPTS.phone?.45:0)||Math.abs(wrap(Math.atan2(-dx,-dz)-S.yaw))>(OPTS.phone?1:.75))continue;if(d<bd){bd=d;L.hot=c;}}if(L.hot)$('prompt').textContent='[E] '+L.hot[3];}if(msgT>0)$('prompt').style.top='62%';
  if(L.re>0){L.re-=dt;if(L.re<=0&&S.mode==='play'&&!L.go)capPose('neutral');}
  // farolillos: azules según los gnomos acertados
  const n=L.shiny?5:L.seq;SL.lan.forEach((q,i)=>{const az=i<n,or=L.crew>0;q.l.color.setHex(az?0x6a9cff:or?0xffc070:0x86ffbe);q.f.material=az?BOD.fa:or?BOD.fo:BOD.fv;});
@@ -4548,7 +4553,7 @@ function playaUpdate(dt){const L=S.py;L.t+=dt;S.time+=dt;if(msgT>0){msgT-=dt;if(
   else if(q<2.6&&!L.av){L.av=1;say('La luz sale de muy abajo. Es la misma que la del capitán.',3.6);}
   if(t>W+.4&&!L.hi){L.hi=1;say('No se oye ninguna risa.',3.4);}}
  // qué hay cerca
- L.near=null;if(aw&&!L.fall){let bd=9;for(const c of pyCosas()){const dx=c[0]-S.x,dz=c[1]-S.z,d=Math.hypot(dx,dz);if(d<c[2]&&d<bd&&Math.abs(wrap(Math.atan2(-dx,-dz)-S.yaw))<.8){bd=d;L.near=c;}}}
+ L.near=null;if(aw&&!L.fall){let bd=9;for(const c of pyCosas()){const dx=c[0]-S.x,dz=c[1]-S.z,d=Math.hypot(dx,dz);if(d<c[2]+(OPTS.phone?.45:0)&&d<bd&&Math.abs(wrap(Math.atan2(-dx,-dz)-S.yaw))<(OPTS.phone?1:.8)){bd=d;L.near=c;}}}
  $('prompt').style.top=msgT>0?'62%':'74%';$('prompt').textContent=L.near?'[E] '+L.near[3]:'';$('comp').style.display='none';
  const k=easeS(Math.max(0,Math.min(1,(t-3.1)/2))),sh=S.shake;S.shake=Math.max(0,S.shake-dt);camera.position.set(S.x,S.y+lerp(.2,1.55,k)+(mv?Math.sin(S.bob)*.035:0),S.z);camera.rotation.set(lerp(.28,S.pitch,k)+R(-sh,sh)*.02,S.yaw,lerp(1.2,0,k)+R(-sh,sh)*.02);listener();}
 const VUELTA=[['Has vuelto. Casi todos vuelven.','neutral',{'¿Me has matado?':1,'¿Qué era esa playa?':2,'¿Por qué había un agujero?':3}],['Te he enseñado una puerta. El camino lo has hecho tú.','mano',{'¿Y qué era esa playa?':2}],['El último sitio que vi antes de embarcar por última vez. Cada uno la recuerda a su manera.','pensativo',{'¿Por qué había un agujero?':3,'He visto tu sombrero.':4}],['Porque todavía no te toca quedarte. El día que te toque, no habrá luz verde.','triste',{'He visto tu sombrero.':4}],['Entonces sigue allí. Bien. Así sabré volver.','encantado']];VUELTA[4].end=1;
