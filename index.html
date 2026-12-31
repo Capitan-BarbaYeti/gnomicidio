@@ -2400,7 +2400,7 @@ function huntUpdate(dt){S.time+=dt;const H=S.hunt;if(msgT>0){msgT-=dt;if(msgT<=0
 function arenaStart(){initAudio();if(ARM){ARM.pause();ARM.currentTime=0;}newGame();S.started=true;S.dlc='arena';CUR=AR.scene;dlcHud('arena');
  S.ar={t:0,pt:0,green:null,spawnT:2,gr:0,fl:0,rare:{},pickT:20,giantT:R(30,45),paleT:R(40,55),stormT:R(25,40),storm:0,thT:0,jump:-1,dead:false,giant:null,pale:null};
  AR.gn.forEach(g=>{g.active=false;g.mesh.visible=false;g.latched=false;});AR.items.forEach(i=>AR.scene.remove(i.mesh));AR.items=[];AR.giant.visible=false;AR.pale.visible=false;AR.rain.visible=false;AR.thl.intensity=0;AR.green.visible=false;AR.beam.visible=false;AR.gspot.intensity=0;AR.jg.geometry=GEOS[6];
- S.x=0;S.z=4;S.y=0;S.yaw=0;S.pitch=0;S.battery=100;S.charges=3;S.torchOn=true;for(let i=0;i<3;i++)arSpawn();play();say('EL COLISEO · Aguanta todo lo que puedas. Cada vez habrá más.',5);}
+ S.x=0;S.z=4;S.y=0;S.yaw=0;S.pitch=0;S.battery=100;S.charges=3;S.torchOn=true;palcoStart();for(let i=0;i<3;i++)arSpawn();play();say('EL COLISEO · Aguanta todo lo que puedas. Cada vez habrá más.',5);}
 function arSpawn(at){const g=AR.gn.find(o=>!o.active);if(!g)return;const T=S.ar.t,r=Math.random(),kind=r<.15?'inv':r<.27?'dead':'n';
  let a;if(at!=null)a=at;else{const back=Math.atan2(-(-Math.cos(S.yaw)),-(-Math.sin(S.yaw)));a=Math.atan2(Math.cos(S.yaw),Math.sin(S.yaw))+R(-1.2,1.2);}
  const rad=AR.R-1.2;g.x=Math.cos(a)*rad;g.z=Math.sin(a)*rad;Object.assign(g,{active:true,kind,latched:false,stun:0,frozenUntil:0,next:R(2,5),pose:Math.floor(R(0,7)),seenT:0});
@@ -2448,7 +2448,7 @@ function arenaUpdate(dt){S.time+=dt;const T=S.time,A=S.ar;if(msgT>0){msgT-=dt;if
  dlcCam(moving,low);camFrust();
  {const t=AR.torch;tmpV.set(.22,-.18,0);camera.localToWorld(t.position.copy(tmpV));t.target.position.set(.04,-.55,-6);camera.localToWorld(t.target.position);t.target.updateMatrixWorld();t.intensity=(S.torchOn&&S.battery>0&&!S.torchFlick&&A.jump<0)?26*(S.battery<18?R(.5,1):1):0;}
  for(const tc of AR.torches){const f=.8+Math.sin(T*9+tc.ph)*.1+Math.random()*.12;tc.l.intensity=tc.b*f;tc.fl.scale.y=.85+f*.25;}
- for(const fn of AR.fans)fn.m.position.y=fn.y+Math.abs(Math.sin(T*fn.f+fn.ph))*.14;
+ palcoTick(dt);for(const fn of AR.fans)fn.m.position.y=fn.y+Math.abs(Math.sin(T*fn.f+fn.ph))*.14;
  S.blinkT-=dt;let blink=false;if(S.blinkT<=0&&!busy){blink=true;S.dark=1;S.blinkT=R(2,3);}S.dark=Math.max(0,S.dark-dt*3.2);
  /* aparición de gnomos */
  if(!busy)A.pt+=dt;const greenQuiet=A.green&&A.green.t<30;
@@ -3919,6 +3919,7 @@ const POSES={
  triste:{r:[-.3,.9,.12],rd:[0,-1,.1],l:[.3,.9,.12],ld:[0,-1,.1],inc:.08,cab:.2},
  pensativo:{r:[-.05,1.36,.36],rd:[.3,.8,-.2],l:[-.1,1.06,.3],ld:[-1,.1,0],inc:0,cab:.05},
  apuntar:{r:[-.2,1.37,.5],rd:[.1,-.0,1],l:[.4,.98,.16],ld:[-.5,-.6,.3],inc:.05,cab:.02},
+ aire:{r:[-.3,1.93,.12],rd:[-.06,1,-.12],l:[.4,.98,.16],ld:[-.5,-.6,.3],inc:-.04,cab:-.1},
  mano:{r:[-.12,1.22,.56],rd:[.05,.1,1],l:[.42,1.0,.14],ld:[-.5,-.6,.3],inc:.1,cab:0}};
 // Cara: altura y giro de cejas, párpados (0 cerrado, 1 abierto), sonrisa, boca abierta.
 const CARAS={
@@ -4098,7 +4099,7 @@ function crearBarbaYeti(){
  const st={pose:'neutral',cara:'neutral',habla:false,armado:false,mira:V(0,0,1)},A={...CARAS.neutral,inc:0,cab:0,boca:0};
  let parp=2,retro=0,first=true;
  function update(dt,t){
-  const P=POSES[st.armado&&!['mano'].includes(st.pose)?'apuntar':st.pose]||POSES.neutral,C=CARAS[st.cara]||CARAS.neutral,k=first?1:1-Math.exp(-dt*7);first=false;
+  const P=POSES[st.armado&&!['mano','aire'].includes(st.pose)?'apuntar':st.pose]||POSES.neutral,C=CARAS[st.cara]||CARAS.neutral,k=first?1:1-Math.exp(-dt*7);first=false;
   for(const n in C)A[n]+=(C[n]-A[n])*k;A.inc+=(P.inc-A.inc)*k;A.cab+=(P.cab-A.cab)*k;
   const [r,l]=brazos,res=Math.sin(t*1.7),risa=st.pose==='divertido'?Math.sin(t*17)*.012:0,tem=st.pose==='furioso'?Math.sin(t*31)*.008:0;
   r.pis.visible=st.armado;enFaja.visible=!st.armado&&(!cfg||cfg.pista==='arma');
@@ -4123,6 +4124,8 @@ function crearBarbaYeti(){
  function primera(){const q=new T.Group(),a=brazos[0].ma.clone(),b=brazos[0].fo.clone();a.position.set(0,0,0);a.quaternion.identity();a.children.forEach((c,i)=>c.visible=i!==1);b.position.set(0,-.29,0);b.quaternion.identity();q.add(a,b);q.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(V(1,0,0),V(0,0,-1),V(0,1,0)));return q}
  return{g,st,update,primera,sombrero:()=>fundir(hacerSombrero()),retroceso(){retro=1},boca(v){return brazos[0].pis.localToWorld(v.set(0,.035,.35))}}}
 return crearBarbaYeti;})();
+/* un solo capitán para todo el juego: se muda de escena según haga falta */
+const capModelo=()=>SL.cap||(SL.cap=crearBarbaYeti());
 const SL={scene:null,cap:null,puffs:[],eyes:[]};
 function salaBuild(){
  const sc=SL.scene=new THREE.Scene();sc.background=new THREE.Color(0x020806);sc.fog=new THREE.FogExp2(0x06200f,.03);
@@ -4170,10 +4173,10 @@ function salaBuild(){
  SL.glow=new THREE.PointLight(0x4dff9a,0,9,1.4);SL.glow.position.set(0,.5,-2.7);sc.add(SL.glow);
  SL.face=new THREE.PointLight(0xffe2bd,0,7,1.3);SL.face.position.set(.5,1.95,-1.7);sc.add(SL.face);
  // el capitán, dentro de un grupo para poder hacerlo crecer y flotar
- SL.cap=crearBarbaYeti();SL.root=new THREE.Group();SL.root.position.set(0,0,-3.4);SL.root.add(SL.cap.g);sc.add(SL.root);SL.root.visible=false;}
+ capModelo();SL.root=new THREE.Group();SL.root.position.set(0,0,-3.4);SL.root.add(SL.cap.g);sc.add(SL.root);SL.root.visible=false;}
 
 /* ---------- entrar y moverse ---------- */
-function salaStart(){initAudio();saveGame();if(!SL.scene)salaBuild();newGame();S.started=true;S.dlc='sala';CUR=SL.scene;dlcHud('park');$('stamRow').style.opacity=0;$('inv').textContent='';
+function salaStart(){initAudio();saveGame();if(!SL.scene)salaBuild();SL.cap.g.position.set(0,0,0);SL.cap.g.rotation.set(0,0,0);SL.cap.g.scale.setScalar(1.04);SL.root.add(SL.cap.g);newGame();S.started=true;S.dlc='sala';CUR=SL.scene;dlcHud('park');$('stamRow').style.opacity=0;$('inv').textContent='';
  S.x=0;S.z=3.4;S.y=0;S.yaw=0;S.pitch=0;S.dark=1;S.sl={t:0,near:false,puff:.0,go:null,done:!!SL.seen};SL.root.visible=false;SL.root.rotation.y=0;Object.assign(SL.cap.st,{pose:'neutral',cara:'neutral',habla:false,armado:false});capClose(true);
  SL.eyes.forEach(e=>{e.on=0;});SL.smk.forEach(p=>{p.t=0;p.s.material.opacity=0;});SL.gn.forEach((m,i)=>{const[x,z]=SL.gp[i];m.position.set(x,0,z);m.rotation.y=Math.atan2(S.x-x,S.z-z);});play();}
 const salaT0=()=>S.sl.done?.35:1.5;
@@ -4215,7 +4218,7 @@ const SALUDA=[['Otra vez por aquí. Me alegro de verte entero.','neutral'],['Pas
 const CHISTES=[['En la mar, cuando no se oye nada, es que viene algo. En el bosque pasa lo mismo.','suspicaz'],['He cruzado tormentas que doblaban los mástiles. Ninguna me dio tanto miedo como un jardín bien cuidado.','pensativo'],['Ser un fantasma tiene ventajas. No paso frío, no pago puerto y nadie me discute el rumbo.','encantado'],['Echo de menos el sabor del café. Lo demás se lleva bien.','triste'],['Un buen capitán duerme con un ojo abierto. Yo ya no duermo, así que voy sobrado.','divertido'],
  ['Una vez le sostuve la mirada a uno de ellos durante toda la noche. Al amanecer seguía quieto. El que temblaba era yo.','suspicaz'],['Los marineros cuentan que da mala suerte silbar a bordo. Aquí abajo, lo que da mala suerte es reírse.','neutral'],['Todo barco cruje. Este cruje cuando alguien miente. Ten cuidado con lo que dices.','mano'],['Hubo un tiempo en que mandaba a sesenta hombres. Ahora mando a tres barriles, y obedecen igual de mal.','furioso'],['Me gustan los faros. Alguien se queda despierto toda la noche para que otro llegue a casa.','pensativo'],
  ['Me preguntan si los fantasmas dormimos. No. Pero algunas tardes nos apetece.','divertido'],['Si algún día te pierdes en la mar, busca una luz fija. Las que se mueven no siempre son barcos.','sorprendido'],['Guardo una botella para brindar cuando todo esto termine. Lleva mucho tiempo cerrada.','triste'],['A la mar se la respeta. A la noche también. A los gnomos, por si acaso.','neutral']];
-const CONSEJOS=[['La luz los detiene. Mientras los alumbres con la linterna, no se moverán. El problema es que solo tienes una linterna.','suspicaz',['¿Y si los miro sin alumbrarlos?','A oscuras se acercan aunque los mires. Cada vez que parpadeas, ganan terreno.','sorprendido']],
+const CONSEJOS_M={bosque:[['La luz los detiene. Mientras los alumbres con la linterna, no se moverán. El problema es que solo tienes una linterna.','suspicaz',['¿Y si los miro sin alumbrarlos?','A oscuras se acercan aunque los mires. Cada vez que parpadeas, ganan terreno.','sorprendido']],
  ['El fogonazo los aleja, pero cada disparo cuenta. Guárdalo para cuando estés rodeado.','pensativo',['¿Puedo conseguir más?','Sí. Hay cargas repartidas por el camino. Recógelas aunque lleves prisa.','encantado']],
  ['Escucha las risas. Cuanto más fuertes, más cerca los tienes.','suspicaz',['¿Ayuda jugar con auriculares?','Mucho. Sabrás por qué lado vienen. A veces preferirás no haberlo sabido.','neutral']],
  ['Las farolas y las cabañas con luz son puerto seguro. Allí no pueden entrar.','neutral',['¿Y si ya me han agarrado?','Llega a la luz como puedas. Al pisarla, te sueltan.','mano']],
@@ -4226,7 +4229,36 @@ const CONSEJOS=[['La luz los detiene. Mientras los alumbres con la linterna, no 
  ['Si te atrapan, no lo pierdes todo. Despertarás junto a la última luz que visitaste.','encantado',['Entonces, no es tan grave.','No. Pero piensa en quién te ha llevado hasta allí.','suspicaz']],
  ['Mira los Logros de vez en cuando. Los que te faltan dejan una pista escrita.','mano',['¿Me puedes dar una?','Pregúntame cómo vas en el juego y te leeré la que toque.','encantado']],
  ['En el bosque, pulsa M para ver el mapa. Un marino sin carta es un náufrago con paciencia.','neutral',['¿Cómo evito perderme?','Ve de luz en luz. El camino más corto casi nunca es el más seguro.','pensativo']],
- ['Lee las notas que encuentres. Las escribió alguien que pasó por lo mismo que tú.','triste',['¿Qué fue de esa persona?','No lo sé. Las notas se acaban.','pensativo']]];
+ ['Lee las notas que encuentres. Las escribió alguien que pasó por lo mismo que tú.','triste',['¿Qué fue de esa persona?','No lo sé. Las notas se acaban.','pensativo']]],
+coliseo:[['En El Coliseo, no te quedes de espaldas al centro. Los que no ves son los que corren.','suspicaz',['¿Y los que sí veo?','Avanzan cuando parpadeas. Si los alumbras, ni eso.','neutral']],
+ ['Si tiembla la arena, se asoma el grande. Mientras esté ahí, los pequeños no se mueven. Aprovecha para respirar.','pensativo',['¿Y si lo miro?','Se esconde enseguida y los demás vuelven a por ti. Mejor hazte el distraído.','divertido']],
+ ['Cuando llueve en la arena, no te asustes con los rayos. Cada uno deja quietos a los gnomos unos segundos.','encantado',['¿Cuánto dura la lluvia?','Medio minuto, como mucho. Es tu mejor momento para coger pilas y fogonazos.','neutral']],
+ ['Si aguantas casi dos minutos, saldrá el gnomo verde. Que no te toque su mirada: sáltala.','furioso',['¿Y los demás gnomos?','Desaparecen un rato. Le tienen respeto. O miedo.','suspicaz']],
+ ['Si el Pálido entra en la arena, no lo pierdas de vista más de un instante.','sorprendido',['¿Cómo me libro de él?','Camina hacia él. Cuando lo tienes cerca, se va. Hace falta valor, lo sé.','mano']]],
+speedruns:[['En los speedruns, deslízate con el clic y salta antes de que acabe. Saldrás con mucha más velocidad.','encantado',['¿Y después del salto?','Salta otra vez en cuanto toques suelo. Si encadenas bien, no pierdes nada.','neutral']],
+ ['Las setas azules te lanzan hacia arriba. Las amarillas guardan tu sitio por si caes.','neutral',['¿Pierdo mucho si me caigo?','Lo que tardes en volver a subir. A veces compensa ir un poco más despacio.','pensativo']],
+ ['En la Luna caes más despacio. Tienes tiempo de sobra para apuntar cada salto.','pensativo',['¿Y eso no me hace perder tiempo?','Un salto fallado te cuesta más que uno lento. Vale para la Luna y para casi todo.','mano']],
+ ['En el recorrido de la caída, busca siempre una seta azul debajo. Es lo único que frena el golpe.','suspicaz',['¿Y si no la encuentro?','Entonces ese intento ya está perdido. Mira mejor en el siguiente.','triste']],
+ ['En los speedruns, corre contra tu propia marca. Los demás no conocen tus curvas.','encantado',['¿Cómo mejoro?','Repite. Las manos aprenden antes que la cabeza.','neutral']]],
+submundos:[['En el Sanatorio, reúne los diez fusibles y mira bien el vestíbulo cuando los tengas. Algo habrá cambiado.','suspicaz',['¿Hay más de una salida?','Hay más de un final. Con eso ya te digo bastante.','pensativo']],
+ ['En el Turno de noche, cierra las puertas solo cuando haga falta. Y no te olvides de mirar arriba.','neutral',['¿Arriba?','La claraboya. Si oyes un crujido grave, mírala antes de que pase el tiempo.','sorprendido']],
+ ['En el Turno de noche, vigila la cámara tres. Al que está ahí no le gusta que lo dejen solo.','suspicaz',['¿Qué pasa si me olvido de él?','Que saldrá corriendo hacia una de tus puertas. Oirás los pasos. Ciérrala.','furioso']],
+ ['En El Seminario, lo importante es que no te vean. Si salta la alarma, escóndete y espera.','pensativo',['¿Se cansan de buscar?','Al final vuelven a sus puestos. La paciencia también es un arma.','neutral']],
+ ['En el Modo cazador, no vayas de frente. Espera a que gire la linterna y muévete entonces.','divertido',['¿Tiene algún punto débil?','Las pilas. Cuando se le acaban, tienes unos segundos en los que no ve nada.','suspicaz']],
+ ['Los que más aguantan en los submundos son los que se paran a escuchar.','triste',['¿Y si no se oye nada?','Entonces, muévete.','suspicaz']]]};
+const MODOS={bosque:'Sobre el bosque',coliseo:'Sobre El Coliseo',speedruns:'Sobre los speedruns',submundos:'Sobre los demás submundos'};
+/* retos: propone algo que no has probado o te recuerda tu marca */
+function capReto(){const L=[],ir=(f,t,p,i)=>()=>capGo(f,t,p,i),a=bestAR(),n=bestNT(),h=bestHunt(),co=ir(arenaStart,'Así me gusta. Te veré desde el palco.','encantado',3);
+ if(a==null)L.push(['¿Has probado El Coliseo? Me gustaría ver cuánto aguantas.','encantado','coliseo',['Llévame allí.',co]]);else{L.push([`Tu marca en El Coliseo es ${fmt(a)}. Sé que puedes aguantar más.`,'mano','coliseo',['Vamos a intentarlo.',co]]);if(a>=110)L.push([`${fmt(a)} en El Coliseo. Ya conoces al gnomo verde. ¿Quieres volver a verlo?`,'suspicaz','coliseo',['Vamos.',co]]);}
+ const ks=['setas','mar','caida','lava','luna'],sin=ks.filter(k=>bestPK(k)==null),con=ks.filter(k=>bestPK(k)!=null),nom=k=>COURSE_DEFS[k].label.toLowerCase(),irS=k=>ir(()=>{quitToTitle();openSrPre(k);},'Buena suerte. Y mira dónde pones los pies.','encantado',-1);
+ if(sin.length){const k=sin[Math.floor(Math.random()*sin.length)];L.push([`¿Has corrido alguna vez el ${nom(k)}? Allí no te persigue nadie. Solo el reloj.`,'divertido','speedruns',['Enséñamelo.',irS(k)]]);}
+ if(con.length){const k=con[Math.floor(Math.random()*con.length)];L.push([`Hiciste el ${nom(k)} en ${fmt(bestPK(k))}. ¿Estás seguro de que no se puede bajar?`,'suspicaz','speedruns',['Voy a bajarlo.',irS(k)]]);}
+ if(!n)L.push(['Buscan a alguien para el Turno de noche. El último no ha vuelto a fichar.','pensativo','submundos',['Me interesa.',()=>capSub('nt')]]);else if(n<6)L.push([`Llegaste al amanecer en la noche ${n}. La siguiente es peor.`,'triste','submundos',['Quiero verla.',()=>capSub('nt')]]);
+ if(!foundRU().length)L.push(['Nadie ha vuelto a encender la luz del Sanatorio. Quizá tú puedas.','triste','submundos',['Lo intentaré.',ir(ruinStart,'Busca los diez fusibles. Y ve con cuidado.','suspicaz',0)]]);
+ if(!foundSM().length)L.push(['¿Has saltado ya la valla del Seminario? Dicen que de noche hay movimiento.','suspicaz','submundos',['Vamos a verlo.',ir(semStart,'Entra despacio y no te dejes ver.','pensativo',2)]]);
+ if(h==null)L.push(['¿Nunca has querido saber cómo se siente uno de ellos? En el Modo cazador puedes averiguarlo.','divertido','submundos',['Quiero probarlo.',ir(huntStart,'Muévete cuando no te alumbre. Ya sabes cómo va.','suspicaz',4)]]);
+ return capPick('r'+L.length,L);}
+function capDiReto(){const[t,p,m,ir]=capReto();capSay(t,p,null,[ir,['Dame un consejo antes.',()=>capConsejo(m)],['Cuéntame otra cosa.',capCuento],['Adiós, capitán.',()=>capHome()]]);}
 const CUENTOS=[
  [['Tuve un loro a bordo durante once años. El mejor vigía que he conocido.','encantado',{'¿Qué fue de él?':1,'¿Cómo se llamaba?':3}],['Una noche aprendió una risa que no era mía. Ni de nadie de la tripulación.','suspicaz',{'¿Y qué pasó después?':2}],['Al amanecer, la jaula estaba abierta. A veces oigo esa risa en el bosque y no sé si es él o son ellos.','triste',{'Lo siento, capitán.':4}],['Notario. Porque lo repetía todo y no había forma de llevarle la contraria.','divertido',{'¿Y qué fue de Notario?':1}],['Gracias. Si lo encuentras, no le contestes. Por si acaso no es él.','pensativo']],
  [['Una vez navegué con tanta niebla que encallé en un bosque.','pensativo',{'¿En un bosque?':1,'¿Qué hiciste?':2}],['Eso mismo dije yo. Bajé a tocar los árboles para convencerme.','sorprendido',{'¿Y qué hiciste?':2}],['Esperar. Un marino sabe esperar. Pasé allí nueve noches con el farol encendido.','neutral',{'¿Viste a alguien?':3}],['Al principio, no. La cuarta noche había uno junto al timón. La quinta, seis.','suspicaz',{'¿Cómo saliste de allí?':4}],['Volvió la niebla y el barco flotó. No sé cómo. Hay favores que es mejor no preguntar quién te los hace.','triste']],
@@ -4255,6 +4287,45 @@ const TEMAS_=[
  ['submundo','¿Has entrado en los submundos?',[['En todos. De alguno no estoy seguro de haber salido.','pensativo',{'¿Cuál es el peor?':1,'¿Cuál prefieres?':2}],['El Sanatorio. Los pasillos parecen más largos cuando vuelves.','sorprendido',{'¿Qué viste allí?':3}],['El Coliseo. Al menos allí te atacan de frente.','encantado',{'¿Llegaste a luchar?':4}],['Una sala de espera llena. Nadie levantó la cabeza cuando entré.','suspicaz',{'¿Y cuál prefieres?':2}],['Aguanté más de lo que esperaba el público. Menos de lo que cuento.','divertido']]]];
 const NUMERO=[['¿Quieres verme en acción? Está bien. Un capitán manda antes con el gesto que con la voz.','encantado'],['En reposo. Espalda recta y manos quietas. La tripulación tiene que verte tranquilo.','neutral'],['Desconfianza. Brazos cruzados y un ojo entornado. Funciona hasta con los de Hacienda.','suspicaz'],['Autoridad. ¡Todos a sus puestos!','furioso',null,'trueno'],['La risa. Conviene usarla poco, para que valga algo.','divertido',null,'risa'],['Tierra a la vista. De todas, esta es la que más echo de menos.','encantado'],['Alarma. La mano al sombrero, porque el viento no avisa.','sorprendido'],['Duelo. Esta la aprendí sin querer.','triste'],['Reflexión. Sirve para pensar y también para ganar tiempo.','pensativo'],['Confianza. La mano abierta, para que vean que no llevas nada.','mano'],['Y cuando nada de lo anterior funciona...','apuntar/furioso',null,'tiro'],['Eso es todo. Practica las primeras y quizá no necesites la última.','neutral',{'Otra vez, por favor.':0,'Gracias, capitán.':-1}]];
 const ADIOSES=['«Ve con luz, grumete.»','«Pasea tranquilo. Yo vigilo.»','«Si oyes una risa, vuelve aquí.»','«No toques los faroles.»','«Aquí estaré.»'];
+
+/* ================= BARBAYETI EN EL COLISEO =================
+   Preside desde un palco en la grada: da la salida con un disparo al aire y reacciona a lo que te pasa. */
+const PAL={g:null,z:-16.7,y:3.75};
+function palcoBuild(){const g=PAL.g=new THREE.Group(),add=(ge,m,p,r=[0,0,0])=>{const o=new THREE.Mesh(ge,m);o.position.set(...p);o.rotation.set(...r);g.add(o);return o;},box=(w,h,d)=>new THREE.BoxGeometry(w,h,d),cy=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,12),st=LM(0x7a6e5c),wd=LM(0x4a3018),red=new THREE.MeshLambertMaterial({color:0x8a1c1c,side:THREE.DoubleSide}),gold=LM(0xb08a30);
+ add(box(4.6,3.75,3.2),st,[0,1.87,0]);add(box(5,.22,3.5),st,[0,3.7,0]);
+ // paño con la calavera
+ const cv=document.createElement('canvas');cv.width=96;cv.height=72;const x=cv.getContext('2d');x.fillStyle='#7d1818';x.fillRect(0,0,96,72);x.strokeStyle='#c79a38';x.lineWidth=4;x.strokeRect(3,3,90,66);x.strokeStyle=x.fillStyle='#eadfc4';x.lineWidth=5;for(const s of[-1,1]){x.beginPath();x.moveTo(48-22*s,22);x.lineTo(48+22*s,56);x.stroke();}x.beginPath();x.arc(48,32,13,0,7);x.fill();x.fillRect(41,40,14,9);x.fillStyle='#7d1818';x.beginPath();x.arc(43,32,3.6,0,7);x.arc(53,32,3.6,0,7);x.fill();
+ const t=new THREE.CanvasTexture(cv);t.magFilter=THREE.NearestFilter;t.colorSpace=THREE.SRGBColorSpace;add(new THREE.PlaneGeometry(2.3,1.45),new THREE.MeshLambertMaterial({map:t}),[0,3.02,1.84]);
+ for(const s of[-1,1]){add(cy(.09,.11,5),wd,[s*2.15,6.2,1.3]);add(cy(.09,.11,5.4),wd,[s*2.15,6.4,-1.3]);add(new THREE.SphereGeometry(.16,10,8),gold,[s*2.15,8.75,1.3]);
+  add(cy(.05,.07,.8),wd,[s*1.75,4.2,1.45]);const f=add(new THREE.SphereGeometry(.17,7,6),new THREE.MeshBasicMaterial({color:0xffb050}),[s*1.75,4.72,1.45]);f.scale.y=1.4;}
+ {const c=new THREE.PlaneGeometry(4.7,3,12,4),p=c.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.cos(p.getX(i)*2.6)*.09);c.computeVertexNormals();add(c,red,[0,8.85,0],[-Math.PI/2+.13,0,0]);}
+ PAL.l=new THREE.PointLight(0xffd9a0,16,9,1.3);PAL.l.position.set(0,6.6,3);g.add(PAL.l);PAL.fl=new THREE.PointLight(0xfff0c0,0,16,1.2);PAL.fl.position.set(-.5,7,1);g.add(PAL.fl);
+ PAL.sm=[];const sc=document.createElement('canvas');sc.width=sc.height=32;const q=sc.getContext('2d'),gr=q.createRadialGradient(16,16,1,16,16,16);gr.addColorStop(0,'rgba(255,250,240,.9)');gr.addColorStop(1,'rgba(200,195,185,0)');q.fillStyle=gr;q.fillRect(0,0,32,32);const tx=new THREE.CanvasTexture(sc);for(let i=0;i<9;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false,opacity:0,fog:false}));g.add(s);PAL.sm.push({s,t:0,v:new THREE.Vector3(),z:.3});}
+ g.position.set(0,0,PAL.z);AR.scene.add(g);
+ // el público que quedaba dentro del palco se aparta
+ for(const f of AR.fans){const p=f.m.position;if(Math.abs(p.x)<3.1&&p.z<-13&&p.z>-23){p.x+=(p.x<0?-1:1)*3.4;}}}
+function palcoStart(){const c=capModelo();if(!PAL.g)palcoBuild();c.g.position.set(0,PAL.y,.35);c.g.rotation.set(0,0,0);c.g.scale.setScalar(1.75);PAL.g.add(c.g);Object.assign(c.st,{habla:false,armado:true,pose:'aire',cara:'furioso'});PAL.sm.forEach(p=>{p.t=0;p.s.material.opacity=0;});
+ S.ar.cap={t:0,hold:3.6,shot:false,gr:0,ax:0,az:4,still:0,rec:false,min:0,fl:0,dead:false,next:4};}
+function palcoDi(p,c,s){const k=S.ar.cap,st=SL.cap.st;if(k.dead)return;st.pose=p;st.cara=c||p;st.armado=p==='aire';k.hold=s||2.6;}
+function palcoShot(){SL.cap.retroceso();SND.boom(.45);nz(.3,.5,'highpass',1300);PAL.fl.intensity=90;PAL.g.updateMatrixWorld(true);const v=PAL.g.worldToLocal(SL.cap.boca(new THREE.Vector3()));PAL.sm.forEach(p=>{p.t=1;p.z=R(.15,.35);p.s.position.copy(v);p.v.set(R(-.5,.5),R(.2,1.2),R(-.3,.5));});}
+const palcoRie=()=>{for(let i=0;i<5;i++)tone(150-i*8,95-i*5,.13,.1,'sawtooth',i*.17);};
+const palcoGrita=t=>{if(msgT<=0)say('BarbaYeti: «'+t+'»',2.6);};
+function palcoTick(dt){const A=S.ar,k=A.cap;if(!k||!SL.cap)return;const C=SL.cap,st=C.st,n=arLatched().length;k.t+=dt;
+ if(!k.shot&&k.t>1.3){k.shot=true;palcoShot();crowd(4,.7);}
+ // si te mueves poco durante mucho rato, se enfada
+ if(Math.hypot(S.x-k.ax,S.z-k.az)>2.4){k.ax=S.x;k.az=S.z;k.still=0;}else k.still+=dt;
+ const mejor=bestAR();
+ if(A.dead||S.caught||A.jump>=0){if(!k.dead){const buen=mejor!=null&&A.t>mejor;palcoDi(buen?'encantado':A.t<30?'divertido':'triste',null,99);k.dead=true;if(!buen&&A.t<30)palcoRie();}}
+ else if(n>k.gr){palcoDi('divertido',null,2.4);palcoRie();}
+ else if(n===0&&k.gr>0){palcoDi('sorprendido',null,2.4);palcoGrita(['¡Por poco!','¡Bien hecho!','¡Así se sale de un abrazo!'][Math.floor(Math.random()*3)]);}
+ else if(!k.rec&&mejor!=null&&A.t>mejor){k.rec=true;palcoDi('encantado',null,6);palcoGrita('¡Nueva marca! ¡No pares ahora!');crowd(6,.8);}
+ else if(A.fl>k.fl)palcoDi('encantado',null,1.8);
+ else if(k.still>14&&k.hold<=0){palcoDi('furioso',null,3);k.still=0;palcoGrita(['¡Muévete, grumete!','¡Eso no es un escondite!'][Math.floor(Math.random()*2)]);}
+ else if(Math.floor(A.t/60)>k.min){k.min=Math.floor(A.t/60);palcoDi('mano','encantado',3.5);palcoGrita(k.min===1?'Un minuto. No está mal.':k.min+' minutos. Tienes madera.');}
+ else if(k.hold<=0){const s=A.giant||A.pale||A.green?'sorprendido':['neutral','suspicaz','pensativo','neutral','encantado'][Math.floor(Math.random()*5)];palcoDi(s,null,R(4,8));}
+ k.gr=n;k.fl=A.fl;k.hold-=dt;
+ C.g.rotation.y+=wrap(Math.atan2(S.x,S.z-PAL.z)-C.g.rotation.y)*Math.min(1,dt*3);C.update(dt,S.time);PAL.fl.intensity*=Math.exp(-dt*9);
+ for(const p of PAL.sm)if(p.t>0){p.t-=dt*.55;p.s.position.addScaledVector(p.v,dt);p.v.multiplyScalar(1-dt*1.3);p.z+=dt*.6;p.s.scale.setScalar(p.z);p.s.material.opacity=Math.max(0,p.t)*.6;}}
 
 /* ---------- hablar ---------- */
 const CAPD={full:'',n:0,ac:0,opts:null,sel:0};
@@ -4285,11 +4356,12 @@ function capTalk(c,i,fin){const n=c[i];if(!n){capHome();return;}const op=[],last
  if(!op.length&&fin)op.push(fin);op.push(['Adiós, capitán.',()=>capHome()]);capSay(n[0],n[1],null,op,n[3]);}
 // marca los finales de rama que no son el último paso, para que no sigan en el siguiente
 for(const c of[...CUENTOS,...TEMAS_.map(t=>t[2])])c.forEach(n=>{if(!n[2])n.end=1;});
-function capCuento(){const all=[...CHISTES.map(x=>[[...x]]),...CUENTOS],c=capPick('g',all);capTalk(c,0,['Cuéntame otra cosa.',capCuento]);}
-function capConsejo(){const[t,p,[q,r,p2]]=capPick('c',CONSEJOS),otro=['Dame otro consejo.',capConsejo],ad=['Adiós, capitán.',()=>capHome()];capSay(t,p,null,[[q,()=>capSay(r,p2,null,[otro,ad])],otro,ad]);}
+function capCuento(){if(Math.random()<.3&&!CAPD.ret){CAPD.ret=1;capDiReto();return;}CAPD.ret=0;const all=[...CHISTES.map(x=>[[...x]]),...CUENTOS],c=capPick('g',all);capTalk(c,0,['Cuéntame otra cosa.',capCuento]);}
+function capConsejo(m){const[t,p,[q,r2,p2]]=capPick('c'+m,CONSEJOS_M[m]),otro=['Dame otro consejo.',()=>capConsejo(m)],tema=['Háblame de otro sitio.',capConsejos],ad=['Adiós, capitán.',()=>capHome()];capSay(t,p,null,[[q,()=>capSay(r2,p2,null,[otro,tema,ad])],otro,tema,ad]);}
+function capConsejos(){capSay('Tengo consejos para casi todo. ¿Sobre qué quieres que te hable?','mano',null,[...Object.entries(MODOS).map(([k,t])=>[t,()=>capConsejo(k)]),['Adiós, capitán.',()=>capHome()]]);}
 function capTemas(){capSay('Pregunta lo que quieras. Tiempo es lo único que me sobra.','mano',null,[...TEMAS_.map(([k,q,c])=>[q,()=>{if(!VISTO.includes(k)){VISTO.push(k);LS.set('raices.charlas',VISTO);}capTalk(c,0,['Tengo otra pregunta.',capTemas]);},VISTO.includes(k)?'✓':'']),['Adiós, capitán.',()=>capHome()]]);}
-function capHome(hi){const op=[['Entrar en un submundo',capMundos],['Cuéntame algo',capCuento],['Quiero preguntarte algo',capTemas,VISTO.length+'/'+TEMAS_.length],['Dame un consejo',capConsejo],['¿Cómo voy en el juego?',capProg],['Muéstrame tus gestos',()=>capTalk(NUMERO,0)],['Pasear por la bodega',()=>{capClose();say('BarbaYeti: '+capPick('a',ADIOSES),3);}],['Salir al menú',()=>{capClose(true);capPose('neutral');quitToTitle();}]];
- if(hi){if(!LS.get('raices.sala',0)){LS.set('raices.sala',1);capSay('¿Quién me ha despertado? Un vivo, y con linterna. Eso ya es más de lo que esperaba. Soy el capitán BarbaYeti y guardo las puertas de los submundos.','furioso',null,op);}else{const[t,c]=capPick('s',SALUDA);capSay(t,c,null,op);}}
+function capHome(hi){const op=[['Entrar en un submundo',capMundos],['Cuéntame algo',capCuento],['Quiero preguntarte algo',capTemas,VISTO.length+'/'+TEMAS_.length],['Dame un consejo',capConsejos],['¿Cómo voy en el juego?',capProg],['Muéstrame tus gestos',()=>capTalk(NUMERO,0)],['Pasear por la bodega',()=>{capClose();say('BarbaYeti: '+capPick('a',ADIOSES),3);}],['Salir al menú',()=>{capClose(true);capPose('neutral');quitToTitle();}]];
+ if(hi){if(!LS.get('raices.sala',0)){LS.set('raices.sala',1);capSay('¿Quién me ha despertado? Un vivo, y con linterna. Eso ya es más de lo que esperaba. Soy el capitán BarbaYeti y guardo las puertas de los submundos.','furioso',null,op);}else if(Math.random()<.4){const[t,p,m,ir]=capReto();capSay(t,p,null,[ir,['Dame un consejo antes.',()=>capConsejo(m)],['Ahora no. Quería hablar contigo.',()=>capHome()]]);}else{const[t,c]=capPick('s',SALUDA);capSay(t,c,null,op);}}
  else{const[t,c]=capPick('v',VUELVE);capSay(t,c,null,op);}}
 const VUELVE=[['Tú dirás.','neutral'],['¿Qué más quieres saber?','suspicaz'],['Aquí sigo. No tengo otro sitio al que ir.','encantado'],['Pregunta sin prisa. La noche es larga.','pensativo'],['¿Seguimos hablando o te abro una puerta?','mano'],['Me viene bien la compañía. Pero que no se entere el barco.','divertido']];
 function capProg(){const f=FOUND.length,a=LOGROS.length,A=ACHS.length,h=ACHS.filter(x=>!LOGROS.includes(x[0])),d=[foundRU().length+foundSM().length>0&&'el Seminario o el Sanatorio',bestAR()!=null&&'el Coliseo',bestNT()>0&&'el Turno de noche'].filter(Boolean);
@@ -4300,13 +4372,13 @@ function capProg(){const f=FOUND.length,a=LOGROS.length,A=ACHS.length,h=ACHS.fil
 /* cada submundo: nombre, cómo se entra, progreso y lo que dice al mandarte */
 function capMundos(){const a=bestAR(),h=bestHunt(),n=bestNT(),go=(f,t,p,i)=>()=>capGo(f,t,p,i);
  const L=[['El Sanatorio',go(ruinStart,'El Sanatorio. Busca los diez fusibles y no te entretengas en los pasillos.','suspicaz',0),foundRU().length+'/3',0],['Turno de noche',()=>capSub('nt'),n?'Noche '+n:'',1],['El Seminario',go(semStart,'El Seminario. Entra con respeto y no te quedes más de lo necesario.','pensativo',2),foundSM().filter(x=>x<4).length+'/3'+(foundSM().includes(4)?' ★':''),2],
-  ['El Coliseo',go(arenaStart,'El Coliseo. Aguanta todo lo que puedas. Tendrás público.','encantado',3),a!=null?fmt(a):'',3],['Modo cazador',go(huntStart,'Esta vez el gnomo eres tú. Quizá así los entiendas un poco mejor.','divertido',4),h!=null?fmt(h):'',4]];
+  ['El Coliseo',go(arenaStart,'El Coliseo. Aguanta todo lo que puedas. Te veré desde el palco.','encantado',3),a!=null?fmt(a):'',3],['Modo cazador',go(huntStart,'Esta vez el gnomo eres tú. Quizá así los entiendas un poco mejor.','divertido',4),h!=null?fmt(h):'',4]];
  if(lvOpen())L.push(['Nivel 0',()=>capSub('lvl'),lvFound().length+'/4',5]);L.push(['Volver',()=>capHome()]);
  capSay('Estas son las puertas. Elige bien, porque al otro lado no puedo ayudarte.','mano',null,L);}
 // los submundos con niveles reutilizan su panel de siempre dentro del cuadro del capitán
 function capSub(k){const o=$('capO');CAPD.opts=null;capSay(k==='nt'?'Una oficina, unas cámaras y seis noches por delante. Parece un trabajo tranquilo. No lo es.':'El Nivel 0. Pasillos amarillos y luces que zumban. Es fácil entrar y difícil orientarse.',k==='nt'?'pensativo':'sorprendido');
  o.innerHTML='';(k==='nt'?ntPanel:lvPanel)(o);const B=[...o.querySelectorAll('.opt')];B.forEach((b,i)=>{const f=b.onclick;b.onmouseenter=()=>capSel(i);if(b.textContent==='Volver')b.onclick=()=>{SND.click();capMundos();};else if(b.textContent.startsWith('???'))b.onclick=()=>capSay('Esa puerta todavía no la has encontrado. Está dentro del Nivel 0.','suspicaz');else b.onclick=()=>capGo(f,k==='nt'?'Buena guardia. Nos vemos a las seis.':'Corre y no pierdas la salida de vista.','divertido',k==='nt'?1:5);});capSel(0);o.scrollTop=0;if(S.sl)S.sl.sel=k==='nt'?1:5;}
-function capGo(f,t,p,i){if(!S.sl||S.sl.go)return;lock();capSay(t,p);$('capO').innerHTML='';CAPD.opts=null;S.sl.sel=i;const T=Math.min(2600,900+t.length*24);
+function capGo(f,t,p,i){if(!S.sl||S.sl.go)return;lock();capSay(t,p);if(i<0)S.sl.sel=-1;$('capO').innerHTML='';CAPD.opts=null;S.sl.sel=i;const T=Math.min(2600,900+t.length*24);
  setTimeout(()=>{if(S.dlc!=='sala'||!S.sl||S.sl.go||S.mode!=='capi')return;$('capD').style.display='none';SL.cap.st.habla=false;capPose('mano','furioso');S.sl.go={t:0,f};post.uniforms.flashC.value.set(.5,1,.7);tone(60,420,1.4,.26,'sawtooth');nz(1.6,.4,'bandpass',600,0,.6);S.shake=1;},T);}
 
 function loop(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(VR.on)VR.pre(dt);else try{phoneTick();}catch(e){}
