@@ -4727,7 +4727,9 @@ function cuEntra(){S.temporal=Math.random()<.1;cuStart(true);}
 const cuHola=()=>say(S.temporal?'Hay temporal. El capitán está abajo, por la escotilla verde.':'Explora el barco. El capitán está abajo, por la escotilla verde.',5);
 function cuStart(vista){initAudio();saveGame();const tm=!!S.temporal;if(!CU.sc)cuBuild();capModelo();newGame();S.temporal=tm;S.started=true;S.dlc='cub';CUR=CU.sc;dlcHud('park');$('stamRow').style.opacity=0;$('inv').textContent='';sub('');lids(0);cuTiempo();CU.hum.forEach(p=>{p.t=0;p.s.material.opacity=0;});
  const T=CU.t;for(const m of[T.bar,T.vue,T.sal,T.inq,T.gor,...T.rem,...T.ham])m.visible=false;T.lona.rotation.x=0;T.tapa.rotation.x=0;T.faro.material.opacity=0;CU.masc.rotation.y=Math.PI;
- S.x=vista===true?2:0;S.z=vista===true?-2.5:4.05;S.y=0;S.yaw=vista===true?2.78:Math.PI;S.pitch=vista===true?-.03:.05;S.dark=1;S.cb={t:0,wx:0,wz:0,h:0,vh:0,v:CUT[tm?1:0].v,vel:0,roll:0,pit:0,hv:0,ola:0,cru:3,ray:R(3,7),tr:[],fl:0,near:null,timon:false,cofa:0,cam:null,vis:vista===true&&!CU.visto?.001:0,sal:4,voz:R(14,24),tel:R(20,45),cola:[]};if(S.cb.vis)CU.visto=true;else if(vista===true)cuHola();play();}
+ S.x=vista===true?2:0;S.z=vista===true?-2.5:4.05;S.y=0;S.yaw=vista===true?2.78:Math.PI;S.pitch=vista===true?-.03:.05;S.dark=1;S.cb={t:0,wx:0,wz:0,h:0,vh:0,v:CUT[tm?1:0].v,vel:0,roll:0,pit:0,hv:0,ola:0,cru:3,ray:R(3,7),tr:[],fl:0,near:null,timon:false,cofa:0,cam:null,vis:vista===true?.001:0,sal:4,voz:R(14,24),tel:R(20,45),cola:[]};play();}
+/* la llegada se salta con una sola pulsación: cualquier tecla, clic o toque */
+const cuSalta=e=>{if(S.dlc==='cub'&&S.mode==='play'&&S.cb&&S.cb.vis>.3&&!e.repeat&&e.code!=='Escape'){S.cb.salta=1;if(e.code==='Space')e.preventDefault();}};addEventListener('keydown',cuSalta);addEventListener('pointerdown',cuSalta);addEventListener('touchstart',cuSalta,{passive:true});
 /* algo que pasa dentro de un rato, si sigues en cubierta */
 const cuLuego=(t,f)=>S.cb.cola.push([t,f]);
 /* el capitán no sale de la bodega: se le oye a través de las tablas */
@@ -4771,7 +4773,7 @@ const cuCosas=()=>{const M=CUM,x0=-(cuHw(9)-.4);return [
  [0,8.7,1.9,'Coger el timón',M.timon,1],[0,7.05,1.3,'Tocar la campana',M.campana,1],[0,15.9,1.7,'Hacer señales con el farol',M.faro,1],[2.5,13.7,1.6,'Cambiar la bandera',M.bandera,1],[0,-14.1,1.7,'Girar el cabrestante',M.cabra,1],[0,-16.8,1.6,'Asomarse a la proa',M.proa,1],
  [.7,10.2,1.5,'Leer el cuaderno',M.libro,0],[-.7,10.2,1.5,'Mirar la carta',M.carta,0],[-2.8,12.65,1.4,'Coger la botella',M.botella,0],[2.75,14.9,1.6,'Abrir el cofre',M.cofre,0],[2.75,11.3,1.5,S.cb.son>0?'Contestar el teléfono':'Mirar el teléfono',M.movil,0],[x0,8.98,1.7,'Mirar el cuadro',M.retrato,0],
  [-2.6,-10.6,1.6,'Tumbarse en la hamaca',M.hamaca,0],[-1.7,-13.6,1.4,S.cb.toc>=3?'Mirar al gnomo del barril':'Llamar al barril',M.barril,0],[0,-14.95,1.6,'Remover la sopa',M.sopa,0],[2.1,-10.9,1.4,'Mirar la jaula',M.jaula,0],[2.7,-9.5,1.4,'Tocar el acordeón',M.acordeon,0],[1.5,-12.7,1.45,'Tirar los dados',M.dados,0]];};
-function cuUse(){const L=S.cb;if(S.mode!=='play'||!L)return;if(L.vis){L.salta=1;return;}if(L.cam||L.tab)return;if(L.timon){L.timon=false;SND.click();return;}if(L.cofa>=1){L.sub=-1;return;}if(L.cofa>0)return;if(L.near)L.near[4]();}
+function cuUse(){const L=S.cb;if(S.mode!=='play'||!L)return;if(L.vis)return;if(L.cam||L.tab)return;if(L.timon){L.timon=false;SND.click();return;}if(L.cofa>=1){L.sub=-1;return;}if(L.cofa>0)return;if(L.near)L.near[4]();}
 /* ---------- lo que va pasando, fotograma a fotograma ---------- */
 function cuTrama(dt,T){const L=S.cb,q=CU.t;
  for(const c of L.cola)c[0]-=dt;const ya=L.cola.filter(c=>c[0]<=0);if(ya.length){L.cola=L.cola.filter(c=>c[0]>0);for(const c of ya)c[1]();}
@@ -4838,7 +4840,7 @@ function cuUpdate(dt){const L=S.cb,T=S.temporal?1:0,O=OLAS[T],E=CUT[T];L.t+=dt;S
  /* cámara */
  L.near=null;$('comp').style.display='none';const sk=S.shake;S.shake=Math.max(0,S.shake-dt);const pi=S.pitch+L.pit*.25,ro=-L.roll*(T?.42:.5);
  if(L.vis){L.vis+=dt;const t=L.vis,k=Math.min(1,t/7);
-  const a=lerp(2.55,1.2,k),d=lerp(46,31,easeS(k));camera.position.set(Math.sin(a)*d,lerp(3.2,9,easeS(k)),-Math.cos(a)*d*1.0+2);camera.lookAt(0,lerp(7.5,6.5,k),0);$('prompt').textContent='';if(t>6.2)S.dark=Math.min(1,(t-6.2)*1.6);if(t>7||(t>.8&&(L.salta||keys.Space))){L.vis=0;S.dark=1;L.t=.2;cuHola();}listener();return;}
+  const a=lerp(2.55,1.2,k),d=lerp(46,31,easeS(k));camera.position.set(Math.sin(a)*d,lerp(3.2,9,easeS(k)),-Math.cos(a)*d*1.0+2);camera.lookAt(0,lerp(7.5,6.5,k),0);$('prompt').style.top='86%';$('prompt').textContent=t>.3?(OPTS.phone||matchMedia('(pointer:coarse)').matches?'Toca para saltar':'Espacio para saltar'):'';if(t>6.2)S.dark=Math.min(1,(t-6.2)*1.6);if(t>7||L.salta){L.vis=0;S.dark=1;L.t=.2;cuHola();}listener();return;}
  if(L.sub){L.cofa=Math.max(0,Math.min(1,L.cofa+L.sub*dt/2.6));if(L.cofa===1&&L.sub>0){L.sub=0;S.pitch=-.42;S.yaw=Math.PI;bodVe('cofa');}if(L.cofa===0){L.sub=0;S.pitch=0;}}
  if(L.cofa>0){const k=L.cofa,f=1-Math.min(1,Math.abs(k-.5)*4-.6);S.dark=Math.max(S.dark,k<1?Math.max(0,Math.min(1,f)):0);const up=k>.5,b=Math.sin(L.t*.9)*.05;camera.position.set(up?-Math.sin(S.yaw)*.95-L.roll*2:S.x,up?22.65:S.y+1.55+k*3,up?-1.2-Math.cos(S.yaw)*.95+b:S.z);camera.rotation.set(up?S.pitch+L.pit*.5:lerp(S.pitch,.7,k*2),S.yaw+(up?0:0),up?ro*1.5:ro);if(up&&k===1){$('prompt').style.top='74%';$('prompt').textContent='[E] Bajar a cubierta';}else $('prompt').textContent='';listener();return;}
  camera.position.set(S.x,S.y+1.55+(mv?Math.sin(S.bob)*.035:0),S.z);camera.rotation.set(pi+R(-sk,sk)*.02,S.yaw,ro+R(-sk,sk)*.015);
